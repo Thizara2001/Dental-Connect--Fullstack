@@ -1,3 +1,4 @@
+# Group48---Full-Stack group project
 # Dental Connect 🦷
 
 **Dental Connect** is a comprehensive web application that streamlines dental care management for patients, dentists,
