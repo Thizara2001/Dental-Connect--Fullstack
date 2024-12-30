@@ -1,8 +1,13 @@
 "use server";
 
-import { SignupFormSchema, SignupFormState } from "@/app/lib/definitions";
+import {
+  LoginFormSchema,
+  LoginFormState,
+  SignupFormSchema,
+  SignupFormState,
+} from "@/app/lib/definitions";
 import getDb from "@/app/lib/db";
-import { hashPassword } from "@/app/lib/crypto";
+import { comparePassword, hashPassword } from "@/app/lib/crypto";
 import { createSession } from "@/app/lib/session";
 import { profileRedirect } from "@/app/actions/redirect";
 
@@ -46,6 +51,47 @@ export async function signup(
   }
 
   await createSession(result.insertedId.toString(), role);
+
+  await profileRedirect();
+}
+
+export async function login(
+  _: LoginFormState,
+  formData: FormData,
+): Promise<LoginFormState> {
+  const validatedFields = LoginFormSchema.safeParse({
+    email: formData.get("email"),
+    password: formData.get("password"),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+    };
+  }
+
+  const { email, password } = validatedFields.data;
+
+  const db = await getDb();
+  const users = db.collection("users");
+
+  const user = await users.findOne({ email });
+
+  if (!user) {
+    return {
+      message: "Username or password is incorrect",
+    };
+  }
+
+  const passwordMatch = await comparePassword(password, user.passwordHash);
+
+  if (!passwordMatch) {
+    return {
+      message: "Username or password is incorrect",
+    };
+  }
+
+  await createSession(user._id.toString(), user.role);
 
   await profileRedirect();
 }
