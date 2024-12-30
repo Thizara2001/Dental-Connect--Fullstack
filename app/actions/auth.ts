@@ -8,8 +8,9 @@ import {
 } from "@/app/lib/definitions";
 import getDb from "@/app/lib/db";
 import { comparePassword, hashPassword } from "@/app/lib/crypto";
-import { createSession } from "@/app/lib/session";
+import { createSession, deleteSession } from "@/app/lib/session";
 import { profileRedirect } from "@/app/actions/redirect";
+import { redirect } from "next/navigation";
 
 export async function signup(
   _: SignupFormState,
@@ -94,4 +95,9 @@ export async function login(
   await createSession(user._id.toString(), user.role);
 
   await profileRedirect();
+}
+
+export async function logout() {
+  await deleteSession();
+  redirect("/login");
 }

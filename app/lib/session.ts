@@ -53,3 +53,8 @@ export const verifySession = cache(
     return { isAuth: true, userId: session.userId, role: session.role };
   },
 );
+
+export async function deleteSession() {
+  const cookieStore = await cookies();
+  cookieStore.delete("session");
+}
