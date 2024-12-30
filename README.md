@@ -1,4 +1,3 @@
-# Group48---Full-Stack group project
 # Dental Connect 🦷
 
 **Dental Connect** is a comprehensive web application that streamlines dental care management for patients, dentists,
@@ -15,31 +14,31 @@ database integration, and a modern, scalable architecture.
 
 - **Register**: Provide personal and medical details.
 - **Appointments**:
-    - Book and cancel appointments.
-    - View treatment history.
+  - Book and cancel appointments.
+  - View treatment history.
 - **Payments**:
-    - Self-pay.
-    - Insurance-based payments.
+  - Self-pay.
+  - Insurance-based payments.
 - **Feedback**:
-    - Rate and review dentists.
+  - Rate and review dentists.
 
 #### **Dentists**
 
 - **Register**: Submit qualifications for verification.
 - **Appointments**:
-    - Manage availability:
-        - Set recurring time slots.
-        - Remove specific slots.
-    - List and start live appointments.
-    - Add treatment notes during live sessions.
+  - Manage availability:
+    - Set recurring time slots.
+    - Remove specific slots.
+  - List and start live appointments.
+  - Add treatment notes during live sessions.
 - **Feedback Management**: View patient ratings and feedback.
 - **Recommendations**: Suggest appointments for patients or recommend other dentists.
 
 #### **Admin**
 
 - **Report Generation**:
-    - Stability and performance reports.
-    - Usage analytics.
+  - Stability and performance reports.
+  - Usage analytics.
 - **Configuration**: Customize platform settings.
 
 ### **Notifications**
@@ -73,48 +72,50 @@ database integration, and a modern, scalable architecture.
 
 ```plaintext
 project-root/
-├── app/                          # App routing and UI  
-│   ├── layout.ts                 # Root layout  
-│   ├── page.ts                   # Homepage  
+├── app/                          # App routing and UI
+│   ├── layout.ts                 # Root layout
+│   ├── page.ts                   # Homepage
 │   ├── (auth)/                   # Authentication pages
-│   ├── patient/                  # Patient-related pages  
-│   ├── dentist/                  # Dentist-related pages  
-│   ├── admin/                    # Admin-related pages  
-│   ├── hooks/                    # Custom hooks  
-│   ├── context/                  # React Context for global state  
+│   ├── patient/                  # Patient-related pages
+│   ├── dentist/                  # Dentist-related pages
+│   ├── admin/                    # Admin-related pages
+│   ├── hooks/                    # Custom hooks
+│   ├── context/                  # React Context for global state
 │   ├── components/               # Reusable components
 │   ├── lib/                      # Utility functions
 │   ├── ui/                       # UI components
 │   ├── actions/                  # Server-side actions
 │   ├── fonts/                    # Custom fonts
 │   └── globals.css               # Global styles
-├── public/                       # Static assets  
-├── tests/                        # Unit and integration tests  
+├── public/                       # Static assets
+├── tests/                        # Unit and integration tests
 ├── .env.local                    # Environment variables
-├── .eslintrc.json                # ESLint configuration  
+├── .eslintrc.json                # ESLint configuration
 ├── .gitignore                    # Git ignore rules
-├── next.config.js                # Next.js configuration  
-├── package.json                  # Dependencies  
+├── next.config.js                # Next.js configuration
+├── package.json                  # Dependencies
 ├── postcss.config.js             # PostCSS configuration
-├── README.md                     # Documentation  
+├── README.md                     # Documentation
 ├── tailwind.config.js            # Tailwind CSS configuration
-└── tsconfig.json                 # TypeScript configuration 
-```  
+└── tsconfig.json                 # TypeScript configuration
+```
 
 ---
 
 ## 🔧 Setup and Installation
 
 1. **Clone the Repository**:
-   ```bash  
-   git clone <repository-url>  
-   cd dental-connect  
-   ```  
+
+   ```bash
+   git clone <repository-url>
+   cd dental-connect
+   ```
 
 2. **Install Dependencies**:
-   ```bash  
-   npm install  
-   ```  
+
+   ```bash
+   npm install
+   ```
 
 3. **Environment Variables**:  
    Create a `.env.local` file in the root directory with variables that appear in `app/lib/config.ts`.
@@ -123,12 +124,13 @@ project-root/
     MONGODB_URI=<your-mongodb-uri>
     JWT_SECRET=<your-jwt-secret>
     ...
-    ```
+   ```
 
 4. **Run the Development Server**:
-   ```bash  
-   npm run dev  
-   ```  
+
+   ```bash
+   npm run dev
+   ```
 
 5. **Access the App**:  
    Open [http://localhost:3000](http://localhost:3000) in your browser.
@@ -136,6 +138,3 @@ project-root/
 ---
 
 ## 📜 License
-
-This project is proprietary and not licensed for public use.
-"# decentralized-app" 
