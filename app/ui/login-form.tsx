@@ -2,7 +2,7 @@
 
 import { login } from "@/app/actions/auth";
 import { useActionState } from "react";
-import { FormError, FormInput } from "@/app/components/form";
+import { FormInput, FormText } from "@/app/components/form";
 import { Button } from "@/app/components/Button";
 
 export default function LoginForm() {
@@ -12,10 +12,10 @@ export default function LoginForm() {
     <form
       action={action}
       className={
-        "block p-4 m-4 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg"
+        "flex flex-col gap-2 p-4 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg"
       }
     >
-      {state?.message && <FormError>{state.message}</FormError>}
+      {state?.message && <FormText status={"error"}>{state.message}</FormText>}
 
       <FormInput
         id={"email"}
@@ -23,7 +23,9 @@ export default function LoginForm() {
         name={"email"}
         placeholder={"Email"}
       />
-      {state?.errors?.email && <FormError>{state.errors.email}</FormError>}
+      {state?.errors?.email && (
+        <FormText status={"error"}>{state.errors.email}</FormText>
+      )}
 
       <FormInput
         id={"password"}
@@ -34,7 +36,9 @@ export default function LoginForm() {
       />
       {state?.errors?.password &&
         state.errors.password.map((error) => (
-          <FormError key={error}>{error}</FormError>
+          <FormText key={error} status={"error"}>
+            {error}
+          </FormText>
         ))}
 
       <div className={"flex flex-row-reverse mt-4"}>

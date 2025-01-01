@@ -2,12 +2,7 @@
 
 import { signup } from "@/app/actions/auth";
 import React, { useActionState } from "react";
-import {
-  FormError,
-  FormInput,
-  FormMessage,
-  FormSelect,
-} from "@/app/components/form";
+import { FormInput, FormSelect, FormText } from "@/app/components/form";
 import { Button } from "@/app/components/Button";
 
 export default function SignupForm() {
@@ -17,13 +12,15 @@ export default function SignupForm() {
     <form
       action={action}
       className={
-        "block p-4 m-4 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg"
+        "flex flex-col gap-2 p-4 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg"
       }
     >
-      {state?.message && <FormMessage>{state.message}</FormMessage>}
+      {state?.message && <FormText status={"error"}>{state.message}</FormText>}
 
       <FormInput id="name" label="Name" name="name" placeholder="Name" />
-      {state?.errors?.name && <FormError>{state.errors.name}</FormError>}
+      {state?.errors?.name && (
+        <FormText status={"error"}>{state.errors.name}</FormText>
+      )}
 
       <FormInput
         id="email"
@@ -32,7 +29,9 @@ export default function SignupForm() {
         placeholder="Email"
         type="email"
       />
-      {state?.errors?.email && <FormError>{state.errors.email}</FormError>}
+      {state?.errors?.email && (
+        <FormText status={"error"}>{state.errors.email}</FormText>
+      )}
 
       <FormInput
         id="password"
@@ -43,7 +42,9 @@ export default function SignupForm() {
       />
       {state?.errors?.password &&
         state.errors.password.map((error) => (
-          <FormError key={error}>{error}</FormError>
+          <FormText key={error} status={"error"}>
+            {error}
+          </FormText>
         ))}
 
       <FormSelect
@@ -56,7 +57,9 @@ export default function SignupForm() {
         ]}
         defaultValue="patient"
       />
-      {state?.errors?.role && <FormError>{state.errors.role}</FormError>}
+      {state?.errors?.role && (
+        <FormText status={"error"}>{state.errors.role}</FormText>
+      )}
 
       <div className={"flex flex-row-reverse mt-4"}>
         <Button type="submit" disabled={pending}>
