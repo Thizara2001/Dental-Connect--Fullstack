@@ -1,4 +1,5 @@
 import React from "react";
+import { Button } from "@/app/components/Button";
 
 type FormLabelProps = {
   htmlFor: string;
@@ -9,7 +10,7 @@ export function FormLabel({ htmlFor, children }: FormLabelProps) {
   return (
     <label
       htmlFor={htmlFor}
-      className={"block mb-1 text-sm font-semibold text-gray-700"}
+      className={"block mb-1 text-sm font-semibold text-gray-500"}
     >
       {children}
     </label>
@@ -18,12 +19,26 @@ export function FormLabel({ htmlFor, children }: FormLabelProps) {
 
 type FormInputProps = {
   id: string;
-  label: string;
+  label?: string;
+  name: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  register?: any;
 } & React.InputHTMLAttributes<HTMLInputElement>;
 
-export function FormInput({ id, label, ...props }: FormInputProps) {
+export function FormInput({
+  id,
+  label,
+  name,
+  register,
+  ...props
+}: FormInputProps) {
+  if (!register) {
+    register = (name: string) => {
+      return { name };
+    };
+  }
   return (
-    <div>
+    <div className={"flex-1"}>
       {label && <FormLabel htmlFor={id}>{label}</FormLabel>}
       <input
         id={id}
@@ -31,6 +46,7 @@ export function FormInput({ id, label, ...props }: FormInputProps) {
           "w-full px-4 py-2 text-gray-700 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
         }
         {...props}
+        {...register(name)}
       />
     </div>
   );
@@ -38,11 +54,27 @@ export function FormInput({ id, label, ...props }: FormInputProps) {
 
 type FormSelectProps = {
   id: string;
-  label: string;
+  label?: string;
+  name: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  register?: any;
   options: { value: string; display: string }[];
 } & React.SelectHTMLAttributes<HTMLSelectElement>;
 
-export function FormSelect({ id, label, options, ...props }: FormSelectProps) {
+export function FormSelect({
+  id,
+  label,
+  name,
+  register,
+  options,
+  ...props
+}: FormSelectProps) {
+  if (!register) {
+    register = (name: string) => {
+      return { name };
+    };
+  }
+
   return (
     <div>
       {label && <FormLabel htmlFor={id}>{label}</FormLabel>}
@@ -52,6 +84,7 @@ export function FormSelect({ id, label, options, ...props }: FormSelectProps) {
           "w-full px-4 py-2 bg-gray-50 border border-gray-300 text-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
         }
         {...props}
+        {...register(name)}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -79,5 +112,55 @@ export function FormText({
   };
   return (
     <p className={`block text-xs font-medium ${colors[status]}`}>{children}</p>
+  );
+}
+
+export function FormFieldArray({
+  legend,
+  add,
+  children,
+}: {
+  legend?: string;
+  add?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={"p-2 w-full rounded-lg outline outline-1 outline-gray-500/50"}
+    >
+      {legend && <p className={"mb-2 font-bold text-gray-500"}>{legend}</p>}
+      <div className={"flex flex-row flex-wrap gap-4"}>
+        {children}
+        {add && (
+          <div className={"flex-1 min-w-full"}>
+            <Button type="button" onClick={add}>
+              Add
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function FormField({
+  remove,
+  children,
+}: {
+  remove?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={"flex flex-row flex-wrap gap-4"}>
+      {children}
+      <Button
+        purpose={"danger"}
+        type="button"
+        onClick={remove}
+        disabled={!remove}
+      >
+        Remove
+      </Button>
+    </div>
   );
 }
