@@ -1,36 +1,36 @@
 import React from "react";
 
+type FormLabelProps = {
+  htmlFor: string;
+  children: React.ReactNode;
+};
+
+export function FormLabel({ htmlFor, children }: FormLabelProps) {
+  return (
+    <label
+      htmlFor={htmlFor}
+      className={"block mb-1 text-sm font-semibold text-gray-700"}
+    >
+      {children}
+    </label>
+  );
+}
+
 type FormInputProps = {
   id: string;
   label: string;
-  name: string;
-  placeholder: string;
-  type?: string;
-};
+} & React.InputHTMLAttributes<HTMLInputElement>;
 
-export function FormInput({
-  id,
-  label,
-  name,
-  placeholder,
-  type,
-}: FormInputProps) {
+export function FormInput({ id, label, ...props }: FormInputProps) {
   return (
-    <div className={"mt-2"}>
-      <label
-        htmlFor={id}
-        className={"block text-sm font-semibold text-gray-700"}
-      >
-        {label}
-      </label>
+    <div>
+      {label && <FormLabel htmlFor={id}>{label}</FormLabel>}
       <input
         id={id}
-        name={name}
-        placeholder={placeholder}
         className={
-          "w-full px-4 py-2 mt-1 text-gray-700 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          "w-full px-4 py-2 text-gray-700 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
         }
-        type={type}
+        {...props}
       />
     </div>
   );
@@ -39,33 +39,19 @@ export function FormInput({
 type FormSelectProps = {
   id: string;
   label: string;
-  name: string;
   options: { value: string; display: string }[];
-  defaultValue?: string;
-};
+} & React.SelectHTMLAttributes<HTMLSelectElement>;
 
-export function FormSelect({
-  id,
-  label,
-  name,
-  options,
-  defaultValue,
-}: FormSelectProps) {
+export function FormSelect({ id, label, options, ...props }: FormSelectProps) {
   return (
-    <div className={"mt-2"}>
-      <label
-        htmlFor={id}
-        className={"block text-sm font-semibold text-gray-700"}
-      >
-        {label}
-      </label>
+    <div>
+      {label && <FormLabel htmlFor={id}>{label}</FormLabel>}
       <select
         id={id}
-        name={name}
-        defaultValue={defaultValue}
         className={
-          "w-full px-4 py-2 mt-1 bg-gray-50 border border-gray-300 text-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          "w-full px-4 py-2 bg-gray-50 border border-gray-300 text-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
         }
+        {...props}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -77,12 +63,21 @@ export function FormSelect({
   );
 }
 
-export function FormError({ children }: { children: React.ReactNode }) {
-  return <p className={"block text-xs font-medium text-red-500"}>{children}</p>;
-}
-
-export function FormMessage({ children }: { children: React.ReactNode }) {
+export function FormText({
+  status,
+  children,
+}: {
+  status?: "info" | "success" | "warn" | "error";
+  children: React.ReactNode;
+}) {
+  status = status || "info";
+  const colors = {
+    info: "",
+    success: "text-green-500",
+    warn: "text-yellow-500",
+    error: "text-red-500",
+  };
   return (
-    <p className={"block text-xs font-medium text-green-700"}>{children}</p>
+    <p className={`block text-xs font-medium ${colors[status]}`}>{children}</p>
   );
 }
