@@ -17,5 +17,6 @@
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Geist, Arial, Helvetica, sans-serif;
+  /*noinspection CssUnresolvedCustomProperty*/
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
