@@ -3,7 +3,7 @@
 import { verifySession } from "@/app/lib/session";
 import { redirect } from "next/navigation";
 import getDb from "@/app/lib/db";
-import { Patient } from "@/app/lib/definitions";
+import { Dentist, Patient } from "@/app/lib/definitions";
 import { ObjectId } from "bson";
 
 export async function getSession() {
@@ -42,6 +42,48 @@ export async function getPatient(): Promise<Patient> {
       insurances: [
         { policyNumber: "", provider: "", nickname: "", policyHolder: "" },
       ],
+    }
+  );
+}
+
+export async function getDentist(): Promise<Dentist> {
+  const { isAuth, userId, role } = await getSession();
+  if (!isAuth || role !== "dentist") {
+    redirect("/login");
+  }
+  const db = await getDb();
+  const dentists = db.collection<Dentist>("dentists");
+  const result = await dentists.findOne(
+    { userId: new ObjectId(userId) },
+    { projection: { _id: 0, userId: 0 } },
+  );
+  return (
+    result ?? {
+      fullName: "",
+      dob: "",
+      address: {
+        line1: "",
+        line2: "",
+        city: "",
+        state: "",
+        country: "",
+      },
+      phoneNumbers: [{ number: "" }],
+      race: "",
+      clinics: [
+        {
+          name: "",
+          address: {
+            line1: "",
+            line2: "",
+            city: "",
+            state: "",
+            country: "",
+          },
+          phoneNumber: { number: "" },
+        },
+      ],
+      specialties: [{ speciality: "", description: "" }],
     }
   );
 }

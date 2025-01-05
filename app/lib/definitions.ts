@@ -58,43 +58,51 @@ export type LoginFormState =
     }
   | undefined;
 
+const fullNameSchema = z
+  .string()
+  .nonempty({ message: "Full name is required." })
+  .min(2, { message: "Full name must be at least 2 characters long." });
+
+const dobSchema = z
+  .string()
+  .nonempty({ message: "Date of birth is required." })
+  .date("Invalid date format.");
+
+const addressSchema = z.object(
+  {
+    line1: z.string().nonempty({ message: "Address line 1 is required." }),
+    line2: z.string().optional(),
+    city: z.string().nonempty({ message: "City is required." }),
+    state: z.string().nonempty({ message: "State/Province is required." }),
+    country: z.string().nonempty({ message: "Country is required." }),
+  },
+  { required_error: "Address is required." },
+);
+
 const phoneNumberRegex =
   /^(?:\+?\d{1,3}[- ]?)?(?:\(?\d{3}\)?[- ]?)?\d{3}[- ]?\d{4}$/;
 
+const phoneNumberSchema = z.object({
+  number: z.string().regex(phoneNumberRegex, {
+    message:
+      "Invalid phone number. Must be 10 digits or a valid international format.",
+  }),
+});
+
+const raceSchema = z.string().nonempty({ message: "Race is required." });
+
 export const PatientProfileFormSchema = z.object({
-  fullName: z
-    .string()
-    .nonempty({ message: "Full name is required." })
-    .min(2, { message: "Full name must be at least 2 characters long." }),
+  fullName: fullNameSchema,
 
-  dob: z
-    .string()
-    .nonempty({ message: "Date of birth is required." })
-    .date("Invalid date format."),
+  dob: dobSchema,
 
-  address: z.object(
-    {
-      line1: z.string().nonempty({ message: "Address line 1 is required." }),
-      line2: z.string().optional(),
-      city: z.string().nonempty({ message: "City is required." }),
-      state: z.string().nonempty({ message: "State/Province is required." }),
-      country: z.string().nonempty({ message: "Country is required." }),
-    },
-    { required_error: "Address is required." },
-  ),
+  address: addressSchema,
 
-  phoneNumbers: z
-    .array(
-      z.object({
-        number: z.string().regex(phoneNumberRegex, {
-          message:
-            "Invalid phone number. Must be 10 digits or a valid international format.",
-        }),
-      }),
-    )
-    .nonempty({ message: "At least one phone number is required." }),
+  phoneNumbers: z.array(phoneNumberSchema).nonempty({
+    message: "At least one phone number is required.",
+  }),
 
-  race: z.string().nonempty({ message: "Race is required." }),
+  race: raceSchema,
 
   medicalConditions: z
     .array(
@@ -146,6 +154,72 @@ export type Patient = {
 };
 
 export type PatientProfileFormResult = {
+  errors?: ZodIssue[];
+  message?: string;
+};
+
+export const DentistProfileFormSchema = z.object({
+  fullName: fullNameSchema,
+
+  dob: dobSchema,
+
+  address: addressSchema,
+
+  phoneNumbers: z
+    .array(phoneNumberSchema)
+    .nonempty({ message: "At least one phone number is required." }),
+
+  race: raceSchema,
+
+  clinics: z
+    .array(
+      z.object({
+        name: z.string().nonempty({ message: "Clinic name is required." }),
+        address: addressSchema,
+        phoneNumber: phoneNumberSchema,
+      }),
+    )
+    .nonempty({ message: "At least one clinic is required." }),
+
+  specialties: z
+    .array(
+      z.object({
+        speciality: z
+          .string()
+          .nonempty({ message: "Specialty name is required." }),
+        description: z.string().optional(),
+      }),
+    )
+    .optional(),
+});
+
+export type Dentist = {
+  fullName: string;
+  dob: string;
+  address: {
+    line1: string;
+    line2?: string;
+    city: string;
+    state: string;
+    country: string;
+  };
+  phoneNumbers: { number: string }[];
+  race: string;
+  clinics: {
+    name: string;
+    address: {
+      line1: string;
+      line2?: string;
+      city: string;
+      state: string;
+      country: string;
+    };
+    phoneNumber: { number: string };
+  }[];
+  specialties?: { speciality: string; description?: string }[];
+};
+
+export type DentistProfileFormResult = {
   errors?: ZodIssue[];
   message?: string;
 };
