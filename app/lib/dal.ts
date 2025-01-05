@@ -4,7 +4,9 @@ import { verifySession } from "@/app/lib/session";
 import { redirect } from "next/navigation";
 import getDb from "@/app/lib/db";
 import {
+  AppointmentInfo,
   Clinic,
+  DbAppointment,
   DbDentist,
   DbPatient,
   DbSchedule,
@@ -255,4 +257,69 @@ export async function getClinics(dentistId?: string) {
   }
 
   return results.clinics;
+}
+
+export async function getAppointments(): Promise<Array<AppointmentInfo>> {
+  const { isAuth, userId, role } = await getSession();
+  let matchClause = {};
+  if (!isAuth) {
+    redirect("/login");
+  } else if (role === "patient") {
+    matchClause = { userId: new ObjectId(userId) };
+  } else {
+    throw new Error("Unauthorized");
+  }
+  const db = await getDb();
+  const appointments = db.collection<DbAppointment>("appointments");
+  return appointments
+    .aggregate<AppointmentInfo>([
+      { $match: matchClause },
+      {
+        $lookup: {
+          from: "clinics",
+          localField: "clinicId",
+          foreignField: "_id",
+          pipeline: [
+            {
+              $project: {
+                name: 1,
+              },
+            },
+          ],
+          as: "clinic",
+        },
+      },
+      {
+        $unwind: "$clinic",
+      },
+      {
+        $lookup: {
+          from: "dentists",
+          localField: "dentistId",
+          foreignField: "_id",
+          pipeline: [
+            {
+              $project: {
+                fullName: 1,
+              },
+            },
+          ],
+          as: "dentist",
+        },
+      },
+      {
+        $unwind: "$dentist",
+      },
+      {
+        $project: {
+          _id: { $toString: "$_id" },
+          clinic: "$clinic.name",
+          dentist: "$dentist.fullName",
+          date: 1,
+          time: 1,
+          reason: 1,
+        },
+      },
+    ])
+    .toArray();
 }

@@ -378,6 +378,18 @@ export type DbAppointment = Omit<
   clinicId: ObjectId;
 };
 
+export const AppointmentInfoSchema = AppointmentSchema.omit({
+  userId: true,
+  dentistId: true,
+  clinicId: true,
+  payment: true,
+}).extend({
+  clinic: z.string(),
+  dentist: z.string(),
+});
+
+export type AppointmentInfo = z.infer<typeof AppointmentInfoSchema>;
+
 export const NewAppointmentSchema = AppointmentSchema.omit({
   _id: true,
   userId: true,
