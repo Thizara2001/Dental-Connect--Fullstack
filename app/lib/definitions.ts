@@ -386,6 +386,7 @@ export const AppointmentInfoSchema = AppointmentSchema.omit({
 }).extend({
   clinic: z.string(),
   dentist: z.string(),
+  patient: z.string(),
 });
 
 export type AppointmentInfo = z.infer<typeof AppointmentInfoSchema>;

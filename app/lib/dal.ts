@@ -266,6 +266,15 @@ export async function getAppointments(): Promise<Array<AppointmentInfo>> {
     redirect("/login");
   } else if (role === "patient") {
     matchClause = { userId: new ObjectId(userId) };
+  } else if (role === "dentist") {
+    const db = await getDb();
+    const dentist = await db
+      .collection("dentists")
+      .findOne({ userId: new ObjectId(userId) });
+    if (!dentist) {
+      throw new Error("Dentist not found");
+    }
+    matchClause = { dentistId: dentist._id };
   } else {
     throw new Error("Unauthorized");
   }
@@ -311,10 +320,29 @@ export async function getAppointments(): Promise<Array<AppointmentInfo>> {
         $unwind: "$dentist",
       },
       {
+        $lookup: {
+          from: "patients",
+          localField: "userId",
+          foreignField: "userId",
+          pipeline: [
+            {
+              $project: {
+                fullName: 1,
+              },
+            },
+          ],
+          as: "patient",
+        },
+      },
+      {
+        $unwind: "$patient",
+      },
+      {
         $project: {
           _id: { $toString: "$_id" },
           clinic: "$clinic.name",
           dentist: "$dentist.fullName",
+          patient: "$patient.fullName",
           date: 1,
           time: 1,
           reason: 1,

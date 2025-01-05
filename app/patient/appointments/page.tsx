@@ -4,6 +4,7 @@ import AppointmentCard from "@/app/ui/appointment-card";
 
 export default async function AppointmentsPage() {
   const appointments = await getAppointments();
+  console.log(appointments);
 
   return (
     <div className={"flex flex-col gap-4"}>
@@ -29,7 +30,7 @@ export default async function AppointmentsPage() {
               key={appointment._id}
               className={"w-full sm:flex-1 sm:min-w-80 sm:max-w-[30rem]"}
             >
-              <AppointmentCard appointment={appointment} />
+              <AppointmentCard appointment={appointment} role={"patient"} />
             </div>
           ))
         ) : (

@@ -5,18 +5,28 @@ import { Button } from "@/app/components/Button";
 
 export default function AppointmentCard({
   appointment,
+  role,
 }: {
   appointment: AppointmentInfo;
+  role: "dentist" | "patient";
 }) {
   return (
     <div
       key={appointment._id}
       className="p-4 rounded-lg border border-gray-300 shadow-md bg-foreground"
     >
-      <p className="font-semibold text-background">
-        <span className="text-gray-500">Dentist: </span>
-        {appointment.dentist}
-      </p>
+      {role === "patient" && (
+        <p className="font-semibold text-background">
+          <span className="text-gray-500">Dentist: </span>
+          {appointment.dentist}
+        </p>
+      )}
+      {role === "dentist" && (
+        <p className="font-semibold text-background">
+          <span className="text-gray-500">Patient: </span>
+          {appointment.patient}
+        </p>
+      )}
       <p className="font-semibold text-background">
         <span className="text-gray-500">Clinic: </span>
         {appointment.clinic}
@@ -41,7 +51,7 @@ export default function AppointmentCard({
         <Button
           purpose="primary"
           onClick={() =>
-            window.location.assign(`/patient/appointments/${appointment._id}`)
+            window.location.assign(`/${role}/appointments/${appointment._id}`)
           }
         >
           View
