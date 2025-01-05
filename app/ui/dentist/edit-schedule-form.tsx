@@ -1,6 +1,10 @@
 "use client";
 
-import { ScheduleWithId, ScheduleWithIdSchema } from "@/app/lib/definitions";
+import {
+  Clinic,
+  EditSchedule,
+  EditScheduleSchema,
+} from "@/app/lib/definitions";
 import {
   FormCheckbox,
   FormField,
@@ -19,8 +23,8 @@ export default function EditScheduleForm({
   schedule,
   clinics,
 }: {
-  schedule: ScheduleWithId;
-  clinics: string[];
+  schedule: EditSchedule;
+  clinics: Clinic[];
 }) {
   const [message, setMessage] = useState<string>();
 
@@ -31,7 +35,7 @@ export default function EditScheduleForm({
     reset,
     formState: { errors, isSubmitting, isDirty },
   } = useForm({
-    resolver: zodResolver(ScheduleWithIdSchema),
+    resolver: zodResolver(EditScheduleSchema),
     defaultValues: schedule,
   });
 
@@ -44,7 +48,7 @@ export default function EditScheduleForm({
     name: "hours",
   });
 
-  async function onSubmit(data: ScheduleWithId) {
+  async function onSubmit(data: EditSchedule) {
     const result = await editSchedule(data);
     setMessage(result.message);
   }
@@ -67,17 +71,18 @@ export default function EditScheduleForm({
 
       <div className={"flex-1 min-w-full sm:max-w-80"}>
         <FormSelect
-          id={"clinic"}
+          id={"clinicId"}
           label={"Clinic"}
-          name={"clinic"}
+          name={"clinicId"}
           options={clinics.map((clinic) => ({
-            value: clinic,
-            display: clinic,
+            value: clinic._id,
+            display: clinic.name,
           }))}
+          defaultValue={schedule.clinicId}
           register={register}
         />
-        {errors.clinic && (
-          <FormText status={"error"}>{errors.clinic.message}</FormText>
+        {errors.clinicId && (
+          <FormText status={"error"}>{errors.clinicId.message}</FormText>
         )}
       </div>
 

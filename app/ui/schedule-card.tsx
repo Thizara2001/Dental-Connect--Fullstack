@@ -1,20 +1,16 @@
 "use client";
 
-import { ScheduleWithId } from "@/app/lib/definitions";
+import { ScheduleInfo } from "@/app/lib/definitions";
 import { Button } from "@/app/components/Button";
 import { deleteSchedule } from "@/app/actions/schedule";
 
-export default function ScheduleCard({
-  schedule,
-}: {
-  schedule: ScheduleWithId;
-}) {
+export default function ScheduleCard({ schedule }: { schedule: ScheduleInfo }) {
   return (
     <div
       key={schedule._id}
       className={"p-4 rounded-lg outline outline-1 outline-gray-500/50"}
     >
-      <p className={"text-l font-semibold"}>{schedule.clinic}</p>
+      <p className={"text-l font-semibold"}>{schedule.clinic.name}</p>
       <div
         className={
           "flex flex-wrap gap-2 mt-2 pt-2 border-t border-solid border-gray-500/50"

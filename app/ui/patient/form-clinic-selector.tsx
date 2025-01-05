@@ -25,14 +25,14 @@ export default function FormClinicSelector({
       {...props}
       options={
         dentist?.clinics.map((clinic) => ({
-          value: clinic.name,
+          value: clinic._id,
           display: clinic.name,
         })) || []
       }
       onInput={(e) =>
         setClinic(
           dentist?.clinics.find(
-            (clinic) => clinic.name === e.currentTarget.value,
+            (clinic) => clinic._id === e.currentTarget.value,
           ) || null,
         )
       }

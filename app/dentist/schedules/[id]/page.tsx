@@ -37,8 +37,8 @@ export default async function EditSchedulePage({
         <h1 className={"flex-1 text-4xl"}>Edit Schedule</h1>
       </div>
       <EditScheduleForm
-        schedule={schedule}
-        clinics={clinics.map((clinic) => clinic.name)}
+        schedule={{ clinicId: schedule.clinic._id, ...schedule }}
+        clinics={clinics}
       />
     </div>
   );

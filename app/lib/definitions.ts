@@ -184,6 +184,7 @@ export type PatientProfileFormResult = {
 };
 
 const ClinicSchema = z.object({
+  _id: z.string(),
   name: z.string().nonempty({ message: "Clinic name is required." }),
   address: addressSchema,
   phoneNumber: phoneNumberSchema,
@@ -191,9 +192,11 @@ const ClinicSchema = z.object({
 
 export type Clinic = z.infer<typeof ClinicSchema>;
 
+export type DbClinic = Omit<Clinic, "_id">;
+
 export const DentistSchema = GenericPersonSchema.extend({
   clinics: z
-    .array(ClinicSchema)
+    .array(z.string().nonempty())
     .nonempty({ message: "At least one clinic is required." }),
 
   specialties: z
@@ -210,13 +213,25 @@ export const DentistSchema = GenericPersonSchema.extend({
 
 export type Dentist = z.infer<typeof DentistSchema>;
 
-export type DbDentist = Omit<Dentist, "_id" | "userId"> & {
+export type DbDentist = Omit<Dentist, "_id" | "userId" | "clinics"> & {
   userId: ObjectId;
+  clinics: Array<ObjectId>;
 };
 
 export const DentistProfileSchema = DentistSchema.omit({
   _id: true,
   userId: true,
+  clinics: true,
+}).extend({
+  clinics: z
+    .array(
+      ClinicSchema.omit({
+        _id: true,
+      }).extend({
+        _id: z.string().optional(),
+      }),
+    )
+    .nonempty({ message: "At least one clinic is required." }),
 });
 
 export type DentistProfile = z.infer<typeof DentistProfileSchema>;
@@ -224,6 +239,16 @@ export type DentistProfile = z.infer<typeof DentistProfileSchema>;
 export const UpdateDentistProfileSchema = DentistSchema.omit({
   _id: true,
   userId: true,
+}).extend({
+  clinics: z
+    .array(
+      ClinicSchema.omit({
+        _id: true,
+      }).extend({
+        _id: z.string().optional(),
+      }),
+    )
+    .nonempty({ message: "At least one clinic is required." }),
 });
 
 export type UpdateDentistProfile = z.infer<typeof UpdateDentistProfileSchema>;
@@ -233,21 +258,21 @@ export type DentistProfileFormResult = {
   message?: string;
 };
 
-export const BriefDentistSchema = DentistSchema.pick({
+export const DentistInfoSchema = DentistSchema.pick({
   fullName: true,
-  clinics: true,
   specialties: true,
   race: true,
 }).extend({
   _id: z.string(),
+  clinics: z.array(ClinicSchema),
 });
 
-export type BriefDentist = z.infer<typeof BriefDentistSchema>;
+export type DentistInfo = z.infer<typeof DentistInfoSchema>;
 
 export const ScheduleSchema = z.object({
   _id: z.string(),
   dentistId: z.string().nonempty({ message: "Dentist id is required." }),
-  clinic: z.string().nonempty({ message: "Clinic is required." }),
+  clinicId: z.string().nonempty({ message: "Clinic id is required." }),
   days: z
     .object({
       sunday: z.boolean(),
@@ -283,9 +308,19 @@ export const ScheduleSchema = z.object({
 
 export type Schedule = z.infer<typeof ScheduleSchema>;
 
-export type DbSchedule = Omit<Schedule, "_id" | "dentistId"> & {
+export type DbSchedule = Omit<Schedule, "_id" | "dentistId" | "clinicId"> & {
   dentistId: ObjectId;
+  clinicId: ObjectId;
 };
+
+export const ScheduleInfoSchema = ScheduleSchema.omit({
+  dentistId: true,
+  clinicId: true,
+}).extend({
+  clinic: ClinicSchema,
+});
+
+export type ScheduleInfo = z.infer<typeof ScheduleInfoSchema>;
 
 export const NewScheduleSchema = ScheduleSchema.omit({
   _id: true,
@@ -300,17 +335,11 @@ export const EditScheduleSchema = ScheduleSchema.omit({
 
 export type EditSchedule = z.infer<typeof EditScheduleSchema>;
 
-export const ScheduleWithIdSchema = ScheduleSchema.extend({
-  _id: z.string(),
-});
-
-export type ScheduleWithId = z.infer<typeof ScheduleWithIdSchema>;
-
 export const AppointmentSchema = z.object({
   _id: z.string(),
   userId: z.string().nonempty({ message: "User id is required." }),
   dentistId: z.string().nonempty({ message: "Dentist id is required." }),
-  clinic: z.string().nonempty({ message: "Clinic is required." }),
+  clinicId: z.string().nonempty({ message: "Clinic id is required." }),
   date: z
     .string()
     .nonempty({ message: "Date is required." })
@@ -342,10 +371,11 @@ export type Appointment = z.infer<typeof AppointmentSchema>;
 
 export type DbAppointment = Omit<
   Appointment,
-  "_id" | "userId" | "dentistId"
+  "_id" | "userId" | "dentistId" | "clinicId"
 > & {
   userId: ObjectId;
   dentistId: ObjectId;
+  clinicId: ObjectId;
 };
 
 export const NewAppointmentSchema = AppointmentSchema.omit({

@@ -8,14 +8,14 @@ import { getSession } from "@/app/lib/dal";
 export async function newAppointment(appointment: NewAppointment) {
   const { userId } = await getSession();
 
-  const { dentistId, clinic, date, time, reason, payment } = appointment;
+  const { dentistId, clinicId, date, time, reason, payment } = appointment;
 
   const db = await getDb();
   const appointments = db.collection<DbAppointment>("appointments");
 
   const result = await appointments.insertOne({
     dentistId: new ObjectId(dentistId),
-    clinic,
+    clinicId: new ObjectId(clinicId),
     date,
     time,
     reason,

@@ -1,6 +1,7 @@
 "use server";
 
 import {
+  DbClinic,
   DbDentist,
   DbPatient,
   DentistProfileFormResult,
@@ -70,11 +71,34 @@ export async function updateDentistProfile(
   }
 
   const db = await getDb();
+  const clinics = db.collection<DbClinic>("clinics");
+
+  const clinicUpdates = data.clinics.map(async (clinic) => {
+    const { _id, ...clinicData } = clinic;
+    if (_id) {
+      await clinics.updateOne(
+        { _id: new ObjectId(_id) },
+        { $set: clinicData },
+        { upsert: true },
+      );
+    } else {
+      const { insertedId } = await clinics.insertOne(clinicData);
+      clinic._id = insertedId.toString();
+    }
+  });
+
+  await Promise.all(clinicUpdates);
+
   const dentists = db.collection<DbDentist>("dentists");
+
+  const updatedDentistData = {
+    ...data,
+    clinics: data.clinics.map((clinic) => new ObjectId(clinic._id)),
+  };
 
   const result = await dentists.updateOne(
     { userId: new ObjectId(userId) },
-    { $set: data },
+    { $set: updatedDentistData },
     { upsert: true },
   );
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { NewSchedule, NewScheduleSchema } from "@/app/lib/definitions";
+import { Clinic, NewSchedule, NewScheduleSchema } from "@/app/lib/definitions";
 import {
   FormCheckbox,
   FormField,
@@ -15,11 +15,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/app/components/Button";
 import { newSchedule } from "@/app/actions/schedule";
 
-export default function NewScheduleForm({ clinics }: { clinics: string[] }) {
+export default function NewScheduleForm({ clinics }: { clinics: Clinic[] }) {
   const [message, setMessage] = useState<string>();
 
   const defaultValues: NewSchedule = {
-    clinic: "",
+    clinicId: "",
     days: {
       monday: false,
       tuesday: false,
@@ -75,17 +75,17 @@ export default function NewScheduleForm({ clinics }: { clinics: string[] }) {
 
       <div className={"flex-1 min-w-full sm:max-w-80"}>
         <FormSelect
-          id={"clinic"}
+          id={"clinicId"}
           label={"Clinic"}
-          name={"clinic"}
+          name={"clinicId"}
           options={clinics.map((clinic) => ({
-            value: clinic,
-            display: clinic,
+            value: clinic._id,
+            display: clinic.name,
           }))}
           register={register}
         />
-        {errors.clinic && (
-          <FormText status={"error"}>{errors.clinic.message}</FormText>
+        {errors.clinicId && (
+          <FormText status={"error"}>{errors.clinicId.message}</FormText>
         )}
       </div>
 

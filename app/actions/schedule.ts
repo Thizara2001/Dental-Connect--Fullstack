@@ -18,6 +18,7 @@ export async function newSchedule(data: NewSchedule) {
   const results = await schedules.insertOne({
     ...data,
     dentistId: new ObjectId(userId),
+    clinicId: new ObjectId(data.clinicId),
   });
 
   if (!results.insertedId) {
@@ -34,11 +35,11 @@ export async function editSchedule(data: EditSchedule) {
   const db = await getDb();
   const schedules = db.collection<DbSchedule>("schedules");
 
-  const { _id, ...update } = data;
+  const { _id, clinicId, ...update } = data;
 
   const results = await schedules.updateOne(
     { _id: new ObjectId(_id) },
-    { $set: update },
+    { $set: { ...update, clinicId: new ObjectId(clinicId) } },
   );
 
   if (results.modifiedCount !== 1) {

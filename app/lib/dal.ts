@@ -4,12 +4,13 @@ import { verifySession } from "@/app/lib/session";
 import { redirect } from "next/navigation";
 import getDb from "@/app/lib/db";
 import {
+  Clinic,
   DbDentist,
   DbPatient,
   DbSchedule,
   DentistProfile,
   PatientProfile,
-  ScheduleWithId,
+  ScheduleInfo,
 } from "@/app/lib/definitions";
 import { ObjectId } from "bson";
 
@@ -60,10 +61,35 @@ export async function getDentist(): Promise<DentistProfile> {
   }
   const db = await getDb();
   const dentists = db.collection<DbDentist>("dentists");
-  const result = await dentists.findOne<DentistProfile>(
-    { userId: new ObjectId(userId) },
-    { projection: { _id: 0, userId: 0 } },
-  );
+  const result = await dentists
+    .aggregate<DentistProfile>([
+      { $match: { userId: new ObjectId(userId) } },
+      {
+        $lookup: {
+          from: "clinics",
+          localField: "clinics",
+          foreignField: "_id",
+          pipeline: [
+            {
+              $project: {
+                _id: { $toString: "$_id" },
+                name: 1,
+                address: 1,
+                phoneNumber: 1,
+              },
+            },
+          ],
+          as: "clinics",
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          userId: 0,
+        },
+      },
+    ])
+    .next();
   return (
     result ?? {
       fullName: "",
@@ -97,7 +123,7 @@ export async function getDentist(): Promise<DentistProfile> {
 
 export async function getSchedules(
   dentistId?: string,
-): Promise<Array<ScheduleWithId>> {
+): Promise<Array<ScheduleInfo>> {
   const { isAuth, userId, role } = await getSession();
   if (!isAuth) {
     redirect("/login");
@@ -109,34 +135,78 @@ export async function getSchedules(
   const db = await getDb();
   const schedules = db.collection<DbSchedule>("schedules");
   return schedules
-    .find<ScheduleWithId>(
-      { userId: new ObjectId(dentistId) },
+    .aggregate<ScheduleInfo>([
+      { $match: { dentistId: new ObjectId(dentistId) } },
       {
-        projection: {
+        $lookup: {
+          from: "clinics",
+          localField: "clinicId",
+          foreignField: "_id",
+          pipeline: [
+            {
+              $project: {
+                _id: { $toString: "$_id" },
+                name: 1,
+                address: 1,
+                phoneNumber: 1,
+              },
+            },
+          ],
+          as: "clinic",
+        },
+      },
+      {
+        $unwind: "$clinic",
+      },
+      {
+        $project: {
           _id: { $toString: "$_id" },
           clinic: 1,
           days: 1,
           hours: 1,
         },
       },
-    )
+    ])
     .toArray();
 }
 
-export async function getSchedule(id: string): Promise<ScheduleWithId | null> {
+export async function getSchedule(id: string): Promise<ScheduleInfo | null> {
   const db = await getDb();
   const schedules = db.collection<DbSchedule>("schedules");
-  return await schedules.findOne<ScheduleWithId>(
-    { _id: new ObjectId(id) },
-    {
-      projection: {
-        _id: { $toString: "$_id" },
-        clinic: 1,
-        days: 1,
-        hours: 1,
+  return schedules
+    .aggregate<ScheduleInfo>([
+      { $match: { _id: new ObjectId(id) } },
+      {
+        $lookup: {
+          from: "clinics",
+          localField: "clinicId",
+          foreignField: "_id",
+          pipeline: [
+            {
+              $project: {
+                _id: { $toString: "$_id" },
+                name: 1,
+                address: 1,
+                phoneNumber: 1,
+              },
+            },
+          ],
+          as: "clinic",
+        },
       },
-    },
-  );
+      {
+        $unwind: "$clinic",
+      },
+      {
+        $project: {
+          _id: { $toString: "$_id" },
+          clinic: 1,
+          days: 1,
+          hours: 1,
+        },
+      },
+    ])
+    .next();
 }
 
 export async function getClinics(dentistId?: string) {
@@ -148,14 +218,41 @@ export async function getClinics(dentistId?: string) {
   } else if (!dentistId) {
     throw new Error("Unauthorized");
   }
+
   const db = await getDb();
   const dentists = db.collection<DbDentist>("dentists");
-  const results = await dentists.findOne(
-    { userId: new ObjectId(dentistId) },
-    { projection: { clinics: 1 } },
-  );
+
+  const results = await dentists
+    .aggregate<{ clinics: Clinic[] }>([
+      { $match: { userId: new ObjectId(dentistId) } },
+      {
+        $lookup: {
+          from: "clinics",
+          pipeline: [
+            { $match: { $expr: { $eq: ["$_id", "$_id"] } } },
+            {
+              $project: {
+                _id: { $toString: "$_id" },
+                name: 1,
+                address: 1,
+                phoneNumber: 1,
+              },
+            },
+          ],
+          as: "clinics",
+        },
+      },
+      {
+        $project: {
+          clinics: 1,
+        },
+      },
+    ])
+    .next();
+
   if (!results) {
     throw new Error("Dentist not found");
   }
+
   return results.clinics;
 }

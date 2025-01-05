@@ -12,7 +12,7 @@ export default async function NewSchedulePage() {
       >
         <h1 className={"flex-1 text-4xl"}>New Schedule</h1>
       </div>
-      <NewScheduleForm clinics={clinics.map((clinic) => clinic.name)} />
+      <NewScheduleForm clinics={clinics} />
     </div>
   );
 }

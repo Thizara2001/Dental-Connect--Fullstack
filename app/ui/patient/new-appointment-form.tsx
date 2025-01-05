@@ -25,7 +25,7 @@ export default function NewAppointmentForm() {
 
   const defaultValues: NewAppointment = {
     dentistId: "",
-    clinic: "",
+    clinicId: "",
     date: "",
     time: "",
     reason: "",
@@ -76,12 +76,12 @@ export default function NewAppointmentForm() {
         <FormFieldArray>
           <div className={"flex flex-col gap-2 flex-1"}>
             <FormClinicSelector
-              id={"clinic"}
-              name={"clinic"}
+              id={"clinicId"}
+              name={"clinicId"}
               register={register}
             />
-            {errors.clinic && (
-              <FormText status={"error"}>{errors.clinic.message}</FormText>
+            {errors.clinicId && (
+              <FormText status={"error"}>{errors.clinicId.message}</FormText>
             )}
           </div>
         </FormFieldArray>
