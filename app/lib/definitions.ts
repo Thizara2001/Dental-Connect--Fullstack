@@ -397,3 +397,47 @@ export const NewAppointmentSchema = AppointmentSchema.omit({
 });
 
 export type NewAppointment = z.infer<typeof NewAppointmentSchema>;
+
+export const MeetSchema = z.object({
+  _id: z.string(),
+  patientId: z.string().nonempty({ message: "Patient id is required." }),
+  dentistId: z.string().nonempty({ message: "Dentist id is required." }),
+  appointmentId: z
+    .string()
+    .nonempty({ message: "Appointment id is required." }),
+  startTime: z.number(),
+  endTime: z.number().optional(),
+  status: z
+    .string()
+    .regex(/^(ongoing|completed|cancelled)$/, { message: "Invalid status." }),
+  notes: z.string().optional(),
+  prescription: z.string().optional(),
+  chat: z
+    .array(
+      z.object({
+        sender: z
+          .string()
+          .regex(/^(patient|dentist)$/, { message: "Invalid sender." }),
+        message: z.string().nonempty({ message: "Message is required." }),
+        timestamp: z.string().datetime("Invalid timestamp."),
+      }),
+    )
+    .optional(),
+});
+
+export type Meet = z.infer<typeof MeetSchema>;
+
+export type DbMeet = Omit<
+  Meet,
+  "_id" | "patientId" | "dentistId" | "appointmentId"
+> & {
+  patientId: ObjectId;
+  dentistId: ObjectId;
+  appointmentId: ObjectId;
+};
+
+export const GotoMeetSchema = MeetSchema.pick({
+  appointmentId: true,
+});
+
+export type GotoMeet = z.infer<typeof GotoMeetSchema>;

@@ -2,6 +2,8 @@
 
 import { AppointmentInfo } from "@/app/lib/definitions";
 import { Button } from "@/app/components/Button";
+import { gotoMeet } from "@/app/actions/meet";
+import { useState } from "react";
 
 export default function AppointmentCard({
   appointment,
@@ -10,6 +12,7 @@ export default function AppointmentCard({
   appointment: AppointmentInfo;
   role: "dentist" | "patient";
 }) {
+  const [error, setError] = useState<Error | null>(null);
   return (
     <div
       key={appointment._id}
@@ -45,17 +48,24 @@ export default function AppointmentCard({
       </p>
       <div
         className={
-          "flex flex-wrap gap-2 mt-2 pt-2 border-t border-solid border-gray-500/50"
+          "flex flex-wrap gap-2 items-center mt-2 pt-2 border-t border-solid border-gray-500/50"
         }
       >
         <Button
           purpose="primary"
-          onClick={() =>
-            window.location.assign(`/${role}/appointments/${appointment._id}`)
-          }
+          onClick={async () => {
+            try {
+              await gotoMeet({
+                appointmentId: appointment._id,
+              });
+            } catch (e) {
+              setError(e as Error);
+            }
+          }}
         >
-          View
+          Goto Meet
         </Button>
+        {error && <p className="text-red-500">{error.message}</p>}
       </div>
     </div>
   );
