@@ -193,6 +193,18 @@ export const DentistProfileFormSchema = z.object({
     .optional(),
 });
 
+export type Clinic = {
+  name: string;
+  address: {
+    line1: string;
+    line2?: string;
+    city: string;
+    state: string;
+    country: string;
+  };
+  phoneNumber: { number: string };
+};
+
 export type Dentist = {
   fullName: string;
   dob: string;
@@ -205,17 +217,7 @@ export type Dentist = {
   };
   phoneNumbers: { number: string }[];
   race: string;
-  clinics: {
-    name: string;
-    address: {
-      line1: string;
-      line2?: string;
-      city: string;
-      state: string;
-      country: string;
-    };
-    phoneNumber: { number: string };
-  }[];
+  clinics: Clinic[];
   specialties?: { speciality: string; description?: string }[];
 };
 
@@ -244,17 +246,20 @@ export const ScheduleSchema = z.object({
       z.object({
         start: z
           .string()
-          .time({ message: "Start time must be a valid time." })
+          .regex(/^([01]\d|2[0-3]):([0-5]\d)$/, {
+            message: "Start time must be a valid time.",
+          })
           .nonempty({ message: "Start time is required." }),
         end: z
           .string()
-          .time({ message: "End time must be a valid time." })
+          .regex(/^([01]\d|2[0-3]):([0-5]\d)$/, {
+            message: "End time must be a valid time.",
+          })
           .nonempty({ message: "End time is required." }),
       }),
     )
     .nonempty({ message: "At least one set of hours is required." }),
 });
-
 export const ScheduleWithIdSchema = ScheduleSchema.extend({
   _id: z.string(),
 });

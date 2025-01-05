@@ -164,3 +164,40 @@ export function FormField({
     </div>
   );
 }
+
+type FormCheckboxProps = {
+  id: string;
+  label: string;
+  name: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  register?: any;
+} & React.InputHTMLAttributes<HTMLInputElement>;
+
+export function FormCheckbox({
+  id,
+  label,
+  name,
+  register,
+  ...props
+}: FormCheckboxProps) {
+  if (!register) {
+    register = (name: string) => {
+      return { name };
+    };
+  }
+
+  return (
+    <div className={"flex items-center gap-2"}>
+      <input
+        id={id}
+        type={"checkbox"}
+        className={
+          "w-4 h-4 text-blue-500 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+        }
+        {...props}
+        {...register(name)}
+      />
+      <FormLabel htmlFor={id}>{label}</FormLabel>
+    </div>
+  );
+}
