@@ -223,3 +223,40 @@ export type DentistProfileFormResult = {
   errors?: ZodIssue[];
   message?: string;
 };
+
+export const ScheduleSchema = z.object({
+  clinic: z.string().nonempty({ message: "Clinic is required." }),
+  days: z
+    .object({
+      sunday: z.boolean(),
+      monday: z.boolean(),
+      tuesday: z.boolean(),
+      wednesday: z.boolean(),
+      thursday: z.boolean(),
+      friday: z.boolean(),
+      saturday: z.boolean(),
+    })
+    .refine((days) => Object.values(days).some((day) => day === true), {
+      message: "At least one day must be selected.",
+    }),
+  hours: z
+    .array(
+      z.object({
+        start: z
+          .string()
+          .time({ message: "Start time must be a valid time." })
+          .nonempty({ message: "Start time is required." }),
+        end: z
+          .string()
+          .time({ message: "End time must be a valid time." })
+          .nonempty({ message: "End time is required." }),
+      }),
+    )
+    .nonempty({ message: "At least one set of hours is required." }),
+});
+
+export const ScheduleWithIdSchema = ScheduleSchema.extend({
+  _id: z.string(),
+});
+
+export type ScheduleWithId = z.infer<typeof ScheduleWithIdSchema>;

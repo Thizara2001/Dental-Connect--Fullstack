@@ -3,7 +3,7 @@
 import { verifySession } from "@/app/lib/session";
 import { redirect } from "next/navigation";
 import getDb from "@/app/lib/db";
-import { Dentist, Patient } from "@/app/lib/definitions";
+import { Dentist, Patient, ScheduleWithId } from "@/app/lib/definitions";
 import { ObjectId } from "bson";
 
 export async function getSession() {
@@ -86,4 +86,32 @@ export async function getDentist(): Promise<Dentist> {
       specialties: [{ speciality: "", description: "" }],
     }
   );
+}
+
+export async function getSchedules(
+  dentistId?: string,
+): Promise<Array<ScheduleWithId>> {
+  const { isAuth, userId, role } = await getSession();
+  if (!isAuth) {
+    redirect("/login");
+  } else if (role === "dentist" && !dentistId) {
+    dentistId = userId;
+  } else if (!dentistId) {
+    throw new Error("Unauthorized");
+  }
+  const db = await getDb();
+  const schedules = db.collection<ScheduleWithId>("schedules");
+  return schedules
+    .find(
+      { userId: new ObjectId(dentistId) },
+      {
+        projection: {
+          _id: { $toString: "$_id" },
+          clinic: 1,
+          days: 1,
+          hours: 1,
+        },
+      },
+    )
+    .toArray();
 }
