@@ -3,7 +3,14 @@
 import { verifySession } from "@/app/lib/session";
 import { redirect } from "next/navigation";
 import getDb from "@/app/lib/db";
-import { Dentist, Patient, ScheduleWithId } from "@/app/lib/definitions";
+import {
+  DbDentist,
+  DbPatient,
+  DbSchedule,
+  DentistProfile,
+  PatientProfile,
+  ScheduleWithId,
+} from "@/app/lib/definitions";
 import { ObjectId } from "bson";
 
 export async function getSession() {
@@ -14,14 +21,14 @@ export async function getSession() {
   return session;
 }
 
-export async function getPatient(): Promise<Patient> {
+export async function getPatient(): Promise<PatientProfile> {
   const { isAuth, userId, role } = await getSession();
   if (!isAuth || role !== "patient") {
     redirect("/login");
   }
   const db = await getDb();
-  const patients = db.collection<Patient>("patients");
-  const result = await patients.findOne(
+  const patients = db.collection<DbPatient>("patients");
+  const result = await patients.findOne<PatientProfile>(
     { userId: new ObjectId(userId) },
     { projection: { _id: 0, userId: 0 } },
   );
@@ -46,14 +53,14 @@ export async function getPatient(): Promise<Patient> {
   );
 }
 
-export async function getDentist(): Promise<Dentist> {
+export async function getDentist(): Promise<DentistProfile> {
   const { isAuth, userId, role } = await getSession();
   if (!isAuth || role !== "dentist") {
     redirect("/login");
   }
   const db = await getDb();
-  const dentists = db.collection<Dentist>("dentists");
-  const result = await dentists.findOne(
+  const dentists = db.collection<DbDentist>("dentists");
+  const result = await dentists.findOne<DentistProfile>(
     { userId: new ObjectId(userId) },
     { projection: { _id: 0, userId: 0 } },
   );
@@ -100,9 +107,9 @@ export async function getSchedules(
     throw new Error("Unauthorized");
   }
   const db = await getDb();
-  const schedules = db.collection<ScheduleWithId>("schedules");
+  const schedules = db.collection<DbSchedule>("schedules");
   return schedules
-    .find(
+    .find<ScheduleWithId>(
       { userId: new ObjectId(dentistId) },
       {
         projection: {
@@ -118,7 +125,7 @@ export async function getSchedules(
 
 export async function getSchedule(id: string): Promise<ScheduleWithId | null> {
   const db = await getDb();
-  const schedules = db.collection("schedules");
+  const schedules = db.collection<DbSchedule>("schedules");
   return await schedules.findOne<ScheduleWithId>(
     { _id: new ObjectId(id) },
     {
@@ -142,7 +149,7 @@ export async function getClinics(dentistId?: string) {
     throw new Error("Unauthorized");
   }
   const db = await getDb();
-  const dentists = db.collection<Dentist>("dentists");
+  const dentists = db.collection<DbDentist>("dentists");
   const results = await dentists.findOne(
     { userId: new ObjectId(dentistId) },
     { projection: { clinics: 1 } },

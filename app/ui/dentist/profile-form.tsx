@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Dentist, DentistProfileFormSchema } from "@/app/lib/definitions";
+import { DentistProfile, DentistProfileSchema } from "@/app/lib/definitions";
 import { updateDentistProfile } from "@/app/actions/profile";
 import {
   FormField,
@@ -13,7 +13,7 @@ import {
 } from "@/app/components/form";
 import { Button } from "@/app/components/Button";
 
-export default function ProfileForm({ dentist }: { dentist: Dentist }) {
+export default function ProfileForm({ dentist }: { dentist: DentistProfile }) {
   const [message, setMessage] = useState<string>();
 
   const {
@@ -23,7 +23,7 @@ export default function ProfileForm({ dentist }: { dentist: Dentist }) {
     reset,
     formState: { errors, isSubmitting, isDirty },
   } = useForm({
-    resolver: zodResolver(DentistProfileFormSchema),
+    resolver: zodResolver(DentistProfileSchema),
     defaultValues: dentist,
   });
 
@@ -49,7 +49,7 @@ export default function ProfileForm({ dentist }: { dentist: Dentist }) {
     name: "specialties",
   });
 
-  async function onSubmit(formData: Dentist) {
+  async function onSubmit(formData: DentistProfile) {
     const result = await updateDentistProfile(formData);
     setMessage(result.message);
   }

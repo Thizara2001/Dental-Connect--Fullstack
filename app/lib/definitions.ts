@@ -1,26 +1,41 @@
 import { z, ZodIssue } from "zod";
+import { ObjectId } from "bson";
 
 export type SessionPayload = {
   userId: string;
   role: string;
 };
 
-export const SignupFormSchema = z.object({
+const PasswordSchema = z
+  .string()
+  .min(8, { message: "Be at least 8 characters long" })
+  .regex(/[a-zA-Z]/, { message: "Contain at least one letter." })
+  .regex(/[0-9]/, { message: "Contain at least one number." })
+  .regex(/[^a-zA-Z0-9]/, {
+    message: "Contain at least one special character.",
+  })
+  .trim();
+
+export const UserSchema = z.object({
+  _id: z.string(),
   name: z
     .string()
     .min(2, { message: "Name must be at least 2 characters long." })
     .trim(),
   email: z.string().email({ message: "Please enter a valid email." }).trim(),
-  password: z
-    .string()
-    .min(8, { message: "Be at least 8 characters long" })
-    .regex(/[a-zA-Z]/, { message: "Contain at least one letter." })
-    .regex(/[0-9]/, { message: "Contain at least one number." })
-    .regex(/[^a-zA-Z0-9]/, {
-      message: "Contain at least one special character.",
-    })
-    .trim(),
+  passwordHash: z.string(),
   role: z.string().regex(/^(patient|dentist)$/, { message: "Invalid role." }),
+});
+
+export type User = z.infer<typeof UserSchema>;
+
+export type DbUser = Omit<User, "_id">;
+
+export const SignupSchema = UserSchema.omit({
+  _id: true,
+  passwordHash: true,
+}).extend({
+  password: PasswordSchema,
 });
 
 export type SignupFormState =
@@ -35,17 +50,10 @@ export type SignupFormState =
     }
   | undefined;
 
-export const LoginFormSchema = z.object({
-  email: z.string().email({ message: "Please enter a valid email." }).trim(),
-  password: z
-    .string()
-    .min(8, { message: "Be at least 8 characters long" })
-    .regex(/[a-zA-Z]/, { message: "Contain at least one letter." })
-    .regex(/[0-9]/, { message: "Contain at least one number." })
-    .regex(/[^a-zA-Z0-9]/, {
-      message: "Contain at least one special character.",
-    })
-    .trim(),
+export const LoginSchema = UserSchema.pick({
+  email: true,
+}).extend({
+  password: PasswordSchema,
 });
 
 export type LoginFormState =
@@ -57,16 +65,6 @@ export type LoginFormState =
       message?: string;
     }
   | undefined;
-
-const fullNameSchema = z
-  .string()
-  .nonempty({ message: "Full name is required." })
-  .min(2, { message: "Full name must be at least 2 characters long." });
-
-const dobSchema = z
-  .string()
-  .nonempty({ message: "Date of birth is required." })
-  .date("Invalid date format.");
 
 const addressSchema = z.object(
   {
@@ -89,21 +87,49 @@ const phoneNumberSchema = z.object({
   }),
 });
 
-const raceSchema = z.string().nonempty({ message: "Race is required." });
+const GenericPersonSchema = z.object({
+  _id: z.string(),
 
-export const PatientProfileFormSchema = z.object({
-  fullName: fullNameSchema,
+  userId: z.string().nonempty({ message: "User id is required." }),
 
-  dob: dobSchema,
+  fullName: z
+    .string()
+    .nonempty({ message: "Full name is required." })
+    .min(2, { message: "Full name must be at least 2 characters long." }),
 
-  address: addressSchema,
+  dob: z
+    .string()
+    .nonempty({ message: "Date of birth is required." })
+    .date("Invalid date format."),
 
-  phoneNumbers: z.array(phoneNumberSchema).nonempty({
-    message: "At least one phone number is required.",
-  }),
+  address: z.object(
+    {
+      line1: z.string().nonempty({ message: "Address line 1 is required." }),
+      line2: z.string().optional(),
+      city: z.string().nonempty({ message: "City is required." }),
+      state: z.string().nonempty({ message: "State/Province is required." }),
+      country: z.string().nonempty({ message: "Country is required." }),
+    },
+    { required_error: "Address is required." },
+  ),
 
-  race: raceSchema,
+  phoneNumbers: z
+    .array(
+      z.object({
+        number: z.string().regex(phoneNumberRegex, {
+          message:
+            "Invalid phone number. Must be 10 digits or a valid international format.",
+        }),
+      }),
+    )
+    .nonempty({
+      message: "At least one phone number is required.",
+    }),
 
+  race: z.string().nonempty({ message: "Race is required." }),
+});
+
+export const PatientSchema = GenericPersonSchema.extend({
   medicalConditions: z
     .array(
       z.object({
@@ -132,53 +158,42 @@ export const PatientProfileFormSchema = z.object({
     .optional(),
 });
 
-export type Patient = {
-  fullName: string;
-  dob: string;
-  address: {
-    line1: string;
-    line2?: string;
-    city: string;
-    state: string;
-    country: string;
-  };
-  phoneNumbers: { number: string }[];
-  race: string;
-  medicalConditions?: { condition: string; notes?: string }[];
-  insurances?: {
-    policyNumber: string;
-    provider: string;
-    nickname?: string;
-    policyHolder: string;
-  }[];
+export type Patient = z.infer<typeof PatientSchema>;
+
+export type DbPatient = Omit<Patient, "_id" | "userId"> & {
+  userId: ObjectId;
 };
+
+export const PatientProfileSchema = PatientSchema.omit({
+  _id: true,
+  userId: true,
+});
+
+export type PatientProfile = z.infer<typeof PatientProfileSchema>;
+
+export const UpdatePatientProfileSchema = PatientSchema.omit({
+  _id: true,
+  userId: true,
+});
+
+export type UpdatePatientProfile = z.infer<typeof UpdatePatientProfileSchema>;
 
 export type PatientProfileFormResult = {
   errors?: ZodIssue[];
   message?: string;
 };
 
-export const DentistProfileFormSchema = z.object({
-  fullName: fullNameSchema,
-
-  dob: dobSchema,
-
+const ClinicSchema = z.object({
+  name: z.string().nonempty({ message: "Clinic name is required." }),
   address: addressSchema,
+  phoneNumber: phoneNumberSchema,
+});
 
-  phoneNumbers: z
-    .array(phoneNumberSchema)
-    .nonempty({ message: "At least one phone number is required." }),
+export type Clinic = z.infer<typeof ClinicSchema>;
 
-  race: raceSchema,
-
+export const DentistSchema = GenericPersonSchema.extend({
   clinics: z
-    .array(
-      z.object({
-        name: z.string().nonempty({ message: "Clinic name is required." }),
-        address: addressSchema,
-        phoneNumber: phoneNumberSchema,
-      }),
-    )
+    .array(ClinicSchema)
     .nonempty({ message: "At least one clinic is required." }),
 
   specialties: z
@@ -193,46 +208,45 @@ export const DentistProfileFormSchema = z.object({
     .optional(),
 });
 
-export type Clinic = {
-  name: string;
-  address: {
-    line1: string;
-    line2?: string;
-    city: string;
-    state: string;
-    country: string;
-  };
-  phoneNumber: { number: string };
+export type Dentist = z.infer<typeof DentistSchema>;
+
+export type DbDentist = Omit<Dentist, "_id" | "userId"> & {
+  userId: ObjectId;
 };
 
-export type Dentist = {
-  fullName: string;
-  dob: string;
-  address: {
-    line1: string;
-    line2?: string;
-    city: string;
-    state: string;
-    country: string;
-  };
-  phoneNumbers: { number: string }[];
-  race: string;
-  clinics: Clinic[];
-  specialties?: { speciality: string; description?: string }[];
-};
+export const DentistProfileSchema = DentistSchema.omit({
+  _id: true,
+  userId: true,
+});
+
+export type DentistProfile = z.infer<typeof DentistProfileSchema>;
+
+export const UpdateDentistProfileSchema = DentistSchema.omit({
+  _id: true,
+  userId: true,
+});
+
+export type UpdateDentistProfile = z.infer<typeof UpdateDentistProfileSchema>;
 
 export type DentistProfileFormResult = {
   errors?: ZodIssue[];
   message?: string;
 };
 
-export const DentistWithIdSchema = DentistProfileFormSchema.extend({
+export const BriefDentistSchema = DentistSchema.pick({
+  fullName: true,
+  clinics: true,
+  specialties: true,
+  race: true,
+}).extend({
   _id: z.string(),
 });
 
-export type DentistWithId = z.infer<typeof DentistWithIdSchema>;
+export type BriefDentist = z.infer<typeof BriefDentistSchema>;
 
 export const ScheduleSchema = z.object({
+  _id: z.string(),
+  dentistId: z.string().nonempty({ message: "Dentist id is required." }),
   clinic: z.string().nonempty({ message: "Clinic is required." }),
   days: z
     .object({
@@ -269,6 +283,23 @@ export const ScheduleSchema = z.object({
 
 export type Schedule = z.infer<typeof ScheduleSchema>;
 
+export type DbSchedule = Omit<Schedule, "_id" | "dentistId"> & {
+  dentistId: ObjectId;
+};
+
+export const NewScheduleSchema = ScheduleSchema.omit({
+  _id: true,
+  dentistId: true,
+});
+
+export type NewSchedule = z.infer<typeof NewScheduleSchema>;
+
+export const EditScheduleSchema = ScheduleSchema.omit({
+  dentistId: true,
+});
+
+export type EditSchedule = z.infer<typeof EditScheduleSchema>;
+
 export const ScheduleWithIdSchema = ScheduleSchema.extend({
   _id: z.string(),
 });
@@ -276,6 +307,8 @@ export const ScheduleWithIdSchema = ScheduleSchema.extend({
 export type ScheduleWithId = z.infer<typeof ScheduleWithIdSchema>;
 
 export const AppointmentSchema = z.object({
+  _id: z.string(),
+  userId: z.string().nonempty({ message: "User id is required." }),
   dentistId: z.string().nonempty({ message: "Dentist id is required." }),
   clinic: z.string().nonempty({ message: "Clinic is required." }),
   date: z
@@ -306,3 +339,18 @@ export const AppointmentSchema = z.object({
 });
 
 export type Appointment = z.infer<typeof AppointmentSchema>;
+
+export type DbAppointment = Omit<
+  Appointment,
+  "_id" | "userId" | "dentistId"
+> & {
+  userId: ObjectId;
+  dentistId: ObjectId;
+};
+
+export const NewAppointmentSchema = AppointmentSchema.omit({
+  _id: true,
+  userId: true,
+});
+
+export type NewAppointment = z.infer<typeof NewAppointmentSchema>;

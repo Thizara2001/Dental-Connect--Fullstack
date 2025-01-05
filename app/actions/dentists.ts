@@ -1,11 +1,11 @@
 "use server";
 
 import getDb from "@/app/lib/db";
-import { DentistWithId } from "@/app/lib/definitions";
+import { BriefDentist, DbDentist } from "@/app/lib/definitions";
 
 export async function searchDentists(query: string) {
   const db = await getDb();
-  const dentists = db.collection("dentists");
+  const dentists = db.collection<DbDentist>("dentists");
 
   const regexSearch = {
     $or: [
@@ -18,7 +18,7 @@ export async function searchDentists(query: string) {
   };
 
   return await dentists
-    .find<DentistWithId>(regexSearch, {
+    .find<BriefDentist>(regexSearch, {
       projection: {
         _id: { $toString: "$_id" },
         fullName: 1,

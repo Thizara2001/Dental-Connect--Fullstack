@@ -1,6 +1,6 @@
 "use client";
 
-import { Schedule, ScheduleSchema } from "@/app/lib/definitions";
+import { NewSchedule, NewScheduleSchema } from "@/app/lib/definitions";
 import {
   FormCheckbox,
   FormField,
@@ -18,7 +18,7 @@ import { newSchedule } from "@/app/actions/schedule";
 export default function NewScheduleForm({ clinics }: { clinics: string[] }) {
   const [message, setMessage] = useState<string>();
 
-  const defaultValues: Schedule = {
+  const defaultValues: NewSchedule = {
     clinic: "",
     days: {
       monday: false,
@@ -39,7 +39,7 @@ export default function NewScheduleForm({ clinics }: { clinics: string[] }) {
     reset,
     formState: { errors, isSubmitting, isDirty },
   } = useForm({
-    resolver: zodResolver(ScheduleSchema),
+    resolver: zodResolver(NewScheduleSchema),
     defaultValues,
   });
 
@@ -52,7 +52,7 @@ export default function NewScheduleForm({ clinics }: { clinics: string[] }) {
     name: "hours",
   });
 
-  async function onSubmit(data: Schedule) {
+  async function onSubmit(data: NewSchedule) {
     const result = await newSchedule(data);
     setMessage(result.message);
   }

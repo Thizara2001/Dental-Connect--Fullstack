@@ -2,22 +2,22 @@
 
 import { ObjectId } from "bson";
 import getDb from "@/app/lib/db";
-import { Schedule, ScheduleWithId } from "@/app/lib/definitions";
+import { DbSchedule, EditSchedule, NewSchedule } from "@/app/lib/definitions";
 import { getSession } from "@/app/lib/dal";
 import { profileRedirect } from "@/app/actions/redirect";
 
-export async function newSchedule(data: Schedule) {
+export async function newSchedule(data: NewSchedule) {
   const { isAuth, userId, role } = await getSession();
 
   if (!isAuth || role !== "dentist") {
     await profileRedirect();
   }
   const db = await getDb();
-  const schedules = db.collection("schedules");
+  const schedules = db.collection<DbSchedule>("schedules");
 
   const results = await schedules.insertOne({
     ...data,
-    userId: new ObjectId(userId),
+    dentistId: new ObjectId(userId),
   });
 
   if (!results.insertedId) {
@@ -30,9 +30,9 @@ export async function newSchedule(data: Schedule) {
   };
 }
 
-export async function editSchedule(data: ScheduleWithId) {
+export async function editSchedule(data: EditSchedule) {
   const db = await getDb();
-  const schedules = db.collection("schedules");
+  const schedules = db.collection<DbSchedule>("schedules");
 
   const { _id, ...update } = data;
 
@@ -53,7 +53,7 @@ export async function editSchedule(data: ScheduleWithId) {
 
 export async function deleteSchedule(id: string): Promise<void> {
   const db = await getDb();
-  const schedules = db.collection("schedules");
+  const schedules = db.collection<DbSchedule>("schedules");
 
   await schedules.deleteOne({ _id: new ObjectId(id) });
 }

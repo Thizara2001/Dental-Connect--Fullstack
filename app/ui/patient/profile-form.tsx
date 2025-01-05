@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Patient, PatientProfileFormSchema } from "@/app/lib/definitions";
+import {
+  PatientProfile,
+  UpdatePatientProfileSchema,
+} from "@/app/lib/definitions";
 import { updatePatientProfile } from "@/app/actions/profile";
 import {
   FormField,
@@ -13,7 +16,7 @@ import {
 } from "@/app/components/form";
 import { Button } from "@/app/components/Button";
 
-export default function ProfileForm({ patient }: { patient: Patient }) {
+export default function ProfileForm({ patient }: { patient: PatientProfile }) {
   const [message, setMessage] = useState<string>();
 
   const {
@@ -23,7 +26,7 @@ export default function ProfileForm({ patient }: { patient: Patient }) {
     reset,
     formState: { errors, isSubmitting, isDirty },
   } = useForm({
-    resolver: zodResolver(PatientProfileFormSchema),
+    resolver: zodResolver(UpdatePatientProfileSchema),
     defaultValues: patient,
   });
 
@@ -49,7 +52,7 @@ export default function ProfileForm({ patient }: { patient: Patient }) {
     name: "insurances",
   });
 
-  async function onSubmit(formData: Patient) {
+  async function onSubmit(formData: PatientProfile) {
     const result = await updatePatientProfile(formData);
     setMessage(result.message);
   }

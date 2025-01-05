@@ -1,12 +1,14 @@
 "use server";
 
 import {
-  Patient,
-  PatientProfileFormSchema,
-  PatientProfileFormResult,
-  DentistProfileFormSchema,
-  Dentist,
+  DbDentist,
+  DbPatient,
   DentistProfileFormResult,
+  PatientProfileFormResult,
+  UpdateDentistProfile,
+  UpdateDentistProfileSchema,
+  UpdatePatientProfile,
+  UpdatePatientProfileSchema,
 } from "@/app/lib/definitions";
 import getDb from "@/app/lib/db";
 import { getSession } from "@/app/lib/dal";
@@ -14,7 +16,7 @@ import { ObjectId } from "bson";
 import { redirect } from "next/navigation";
 
 export async function updatePatientProfile(
-  formData: Patient,
+  data: UpdatePatientProfile,
 ): Promise<PatientProfileFormResult> {
   const { userId, role } = await getSession();
 
@@ -22,7 +24,7 @@ export async function updatePatientProfile(
     redirect("/login");
   }
 
-  const validatedFields = PatientProfileFormSchema.safeParse(formData);
+  const validatedFields = UpdatePatientProfileSchema.safeParse(data);
 
   if (!validatedFields.success) {
     return {
@@ -31,11 +33,11 @@ export async function updatePatientProfile(
   }
 
   const db = await getDb();
-  const patients = db.collection("patients");
+  const patients = db.collection<DbPatient>("patients");
 
   const result = await patients.updateOne(
     { userId: new ObjectId(userId) },
-    { $set: formData },
+    { $set: data },
     { upsert: true },
   );
 
@@ -51,7 +53,7 @@ export async function updatePatientProfile(
 }
 
 export async function updateDentistProfile(
-  formData: Dentist,
+  data: UpdateDentistProfile,
 ): Promise<DentistProfileFormResult> {
   const { userId, role } = await getSession();
 
@@ -59,7 +61,7 @@ export async function updateDentistProfile(
     redirect("/login");
   }
 
-  const validatedFields = DentistProfileFormSchema.safeParse(formData);
+  const validatedFields = UpdateDentistProfileSchema.safeParse(data);
 
   if (!validatedFields.success) {
     return {
@@ -68,11 +70,11 @@ export async function updateDentistProfile(
   }
 
   const db = await getDb();
-  const dentists = db.collection("dentists");
+  const dentists = db.collection<DbDentist>("dentists");
 
   const result = await dentists.updateOne(
     { userId: new ObjectId(userId) },
-    { $set: formData },
+    { $set: data },
     { upsert: true },
   );
 

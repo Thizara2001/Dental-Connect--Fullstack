@@ -1,11 +1,11 @@
 "use client";
 
 import React, { createContext, useContext, useState } from "react";
-import { Clinic, DentistWithId } from "@/app/lib/definitions";
+import { Clinic, BriefDentist } from "@/app/lib/definitions";
 
 type AppointmentContextType = {
-  dentist: DentistWithId | null;
-  setDentist: (dentist: DentistWithId | null) => void;
+  dentist: BriefDentist | null;
+  setDentist: (dentist: BriefDentist | null) => void;
   clinic: Clinic | null;
   setClinic: (clinic: Clinic | null) => void;
   reset: () => void;
@@ -18,7 +18,7 @@ const AppointmentContext = createContext<AppointmentContextType | undefined>(
 export const AppointmentProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [dentist, setDentist] = useState<DentistWithId | null>(null);
+  const [dentist, setDentist] = useState<BriefDentist | null>(null);
   const [clinic, setClinic] = useState<Clinic | null>(null);
 
   const reset = () => {

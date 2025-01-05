@@ -1,10 +1,11 @@
 "use server";
 
 import {
-  LoginFormSchema,
+  DbUser,
   LoginFormState,
-  SignupFormSchema,
+  LoginSchema,
   SignupFormState,
+  SignupSchema,
 } from "@/app/lib/definitions";
 import getDb from "@/app/lib/db";
 import { comparePassword, hashPassword } from "@/app/lib/crypto";
@@ -16,7 +17,7 @@ export async function signup(
   _: SignupFormState,
   formData: FormData,
 ): Promise<SignupFormState> {
-  const validatedFields = SignupFormSchema.safeParse({
+  const validatedFields = SignupSchema.safeParse({
     name: formData.get("name"),
     email: formData.get("email"),
     password: formData.get("password"),
@@ -32,7 +33,7 @@ export async function signup(
   const { email, name, password, role } = validatedFields.data;
 
   const db = await getDb();
-  const users = db.collection("users");
+  const users = db.collection<DbUser>("users");
 
   const existingUser = await users.findOne({ email });
   if (existingUser) {
@@ -60,7 +61,7 @@ export async function login(
   _: LoginFormState,
   formData: FormData,
 ): Promise<LoginFormState> {
-  const validatedFields = LoginFormSchema.safeParse({
+  const validatedFields = LoginSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
   });
@@ -74,7 +75,7 @@ export async function login(
   const { email, password } = validatedFields.data;
 
   const db = await getDb();
-  const users = db.collection("users");
+  const users = db.collection<DbUser>("users");
 
   const user = await users.findOne({ email });
 

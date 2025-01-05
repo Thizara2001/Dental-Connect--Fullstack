@@ -1,17 +1,17 @@
 "use server";
 
-import { Appointment } from "@/app/lib/definitions";
+import { DbAppointment, NewAppointment } from "@/app/lib/definitions";
 import getDb from "@/app/lib/db";
 import { ObjectId } from "bson";
 import { getSession } from "@/app/lib/dal";
 
-export async function newAppointment(appointment: Appointment) {
+export async function newAppointment(appointment: NewAppointment) {
   const { userId } = await getSession();
 
   const { dentistId, clinic, date, time, reason, payment } = appointment;
 
   const db = await getDb();
-  const appointments = db.collection("appointments");
+  const appointments = db.collection<DbAppointment>("appointments");
 
   const result = await appointments.insertOne({
     dentistId: new ObjectId(dentistId),

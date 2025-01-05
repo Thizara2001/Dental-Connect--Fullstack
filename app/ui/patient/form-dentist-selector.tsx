@@ -3,7 +3,7 @@
 import React from "react";
 import { FormLabel } from "@/app/components/form";
 import { Button } from "@/app/components/Button";
-import { DentistWithId } from "@/app/lib/definitions";
+import { BriefDentist } from "@/app/lib/definitions";
 import { searchDentists } from "@/app/actions/dentists";
 import { useAppointmentContext } from "@/app/contexts/Appointment";
 
@@ -24,7 +24,7 @@ export function FormDentistSelector({
 }: FormDentistSelectorProps) {
   const { setDentist, reset: resetAll } = useAppointmentContext();
 
-  const [searchList, setSearchList] = React.useState<DentistWithId[]>([]);
+  const [searchList, setSearchList] = React.useState<BriefDentist[]>([]);
   const [query, setQuery] = React.useState("");
   const [isFirstSearch, setIsFirstSearch] = React.useState(true);
 

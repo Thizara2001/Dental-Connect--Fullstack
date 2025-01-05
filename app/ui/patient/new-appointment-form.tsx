@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Appointment, AppointmentSchema } from "@/app/lib/definitions";
+import { NewAppointment, NewAppointmentSchema } from "@/app/lib/definitions";
 import {
   FormCheckbox,
   FormFieldArray,
@@ -23,7 +23,7 @@ import FormClinicSelector from "@/app/ui/patient/form-clinic-selector";
 export default function NewAppointmentForm() {
   const [message, setMessage] = useState<string>();
 
-  const defaultValues: Appointment = {
+  const defaultValues: NewAppointment = {
     dentistId: "",
     clinic: "",
     date: "",
@@ -42,11 +42,11 @@ export default function NewAppointmentForm() {
     reset,
     formState: { errors, isSubmitting, isDirty },
   } = useForm({
-    resolver: zodResolver(AppointmentSchema),
+    resolver: zodResolver(NewAppointmentSchema),
     defaultValues,
   });
 
-  async function onSubmit(formData: Appointment) {
+  async function onSubmit(formData: NewAppointment) {
     const result = await newAppointment(formData);
     setMessage(result.message);
   }
