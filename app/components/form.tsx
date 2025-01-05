@@ -201,3 +201,39 @@ export function FormCheckbox({
     </div>
   );
 }
+
+type FormTextAreaProps = {
+  id: string;
+  label?: string;
+  name: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  register?: any;
+} & React.TextareaHTMLAttributes<HTMLTextAreaElement>;
+
+export function FormTextArea({
+  id,
+  label,
+  name,
+  register,
+  ...props
+}: FormTextAreaProps) {
+  if (!register) {
+    register = (name: string) => {
+      return { name };
+    };
+  }
+
+  return (
+    <div className={"flex-1"}>
+      {label && <FormLabel htmlFor={id}>{label}</FormLabel>}
+      <textarea
+        id={id}
+        className={
+          "w-full px-4 py-2 text-gray-700 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+        }
+        {...props}
+        {...register(name)}
+      />
+    </div>
+  );
+}

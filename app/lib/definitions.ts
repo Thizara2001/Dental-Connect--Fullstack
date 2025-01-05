@@ -226,6 +226,12 @@ export type DentistProfileFormResult = {
   message?: string;
 };
 
+export const DentistWithIdSchema = DentistProfileFormSchema.extend({
+  _id: z.string(),
+});
+
+export type DentistWithId = z.infer<typeof DentistWithIdSchema>;
+
 export const ScheduleSchema = z.object({
   clinic: z.string().nonempty({ message: "Clinic is required." }),
   days: z
@@ -268,3 +274,35 @@ export const ScheduleWithIdSchema = ScheduleSchema.extend({
 });
 
 export type ScheduleWithId = z.infer<typeof ScheduleWithIdSchema>;
+
+export const AppointmentSchema = z.object({
+  dentistId: z.string().nonempty({ message: "Dentist id is required." }),
+  clinic: z.string().nonempty({ message: "Clinic is required." }),
+  date: z
+    .string()
+    .nonempty({ message: "Date is required." })
+    .date()
+    .refine((date) => new Date(date) >= new Date(), {
+      message: "Date must be in the future.",
+    }),
+  time: z
+    .string()
+    .nonempty({ message: "Time is required." })
+    .regex(/^([01]\d|2[0-3]):([0-5]\d)$/, {
+      message: "Time must be a valid time.",
+    }),
+  reason: z.string().optional(),
+  payment: z
+    .object({
+      cash: z.boolean(),
+      card: z.boolean(),
+      insurance: z.boolean(),
+    })
+    .refine(
+      (payment) =>
+        Object.values(payment).filter((method) => method === true).length > 0,
+      { message: "Select at least one payment method." },
+    ),
+});
+
+export type Appointment = z.infer<typeof AppointmentSchema>;
