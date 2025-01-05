@@ -2,16 +2,11 @@
 
 import { Appointment } from "@/app/lib/definitions";
 import getDb from "@/app/lib/db";
-import { verifySession } from "@/app/lib/session";
-import { redirect } from "next/navigation";
 import { ObjectId } from "bson";
+import { getSession } from "@/app/lib/dal";
 
 export async function newAppointment(appointment: Appointment) {
-  const { isAuth, userId } = await verifySession();
-
-  if (!isAuth) {
-    redirect("/login");
-  }
+  const { userId } = await getSession();
 
   const { dentistId, clinic, date, time, reason, payment } = appointment;
 

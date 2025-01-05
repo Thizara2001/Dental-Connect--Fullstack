@@ -1,14 +1,10 @@
 "use server";
 
-import { verifySession } from "@/app/lib/session";
 import { redirect } from "next/navigation";
+import { getSession } from "@/app/lib/dal";
 
 export async function profileRedirect() {
-  const { isAuth, role } = await verifySession();
-
-  if (!isAuth) {
-    redirect("/login");
-  }
+  const { role } = await getSession();
 
   if (role === "admin") {
     redirect("/admin/profile");
