@@ -25,7 +25,12 @@ export default async function SchedulesPage() {
       <div className={"flex flex-row flex-wrap gap-4 p-4"}>
         {schedules.length !== 0 ? (
           schedules.map((schedule) => (
-            <ScheduleCard key={schedule._id} schedule={schedule} />
+            <div
+              key={schedule._id}
+              className={"w-full sm:flex-1 sm:min-w-80 sm:max-w-[30rem]"}
+            >
+              <ScheduleCard schedule={schedule} />
+            </div>
           ))
         ) : (
           <p>No schedules found</p>

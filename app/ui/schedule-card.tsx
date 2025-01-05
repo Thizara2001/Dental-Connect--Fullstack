@@ -12,9 +12,7 @@ export default function ScheduleCard({
   return (
     <div
       key={schedule._id}
-      className={
-        "p-4 w-full sm:max-w-max rounded-lg outline outline-1 outline-gray-500/50"
-      }
+      className={"p-4 rounded-lg outline outline-1 outline-gray-500/50"}
     >
       <p className={"text-l font-semibold"}>{schedule.clinic}</p>
       <div
