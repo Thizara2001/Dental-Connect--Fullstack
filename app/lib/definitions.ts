@@ -260,6 +260,9 @@ export const ScheduleSchema = z.object({
     )
     .nonempty({ message: "At least one set of hours is required." }),
 });
+
+export type Schedule = z.infer<typeof ScheduleSchema>;
+
 export const ScheduleWithIdSchema = ScheduleSchema.extend({
   _id: z.string(),
 });

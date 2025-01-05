@@ -14,7 +14,7 @@ export default async function SchedulesPage() {
       >
         <h1 className={"flex-1 text-4xl"}>Schedules</h1>
         <Link
-          href={"/schedules/new"}
+          href={"/dentist/schedules/new"}
           className={
             "text-xl text-green-500 hover:text-green-600 hover:underline"
           }
