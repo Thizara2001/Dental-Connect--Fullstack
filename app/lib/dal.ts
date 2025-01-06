@@ -8,9 +8,11 @@ import {
   Clinic,
   DbAppointment,
   DbDentist,
+  DbMeet,
   DbPatient,
   DbSchedule,
   DentistProfile,
+  MeetInfo,
   PatientProfile,
   ScheduleInfo,
 } from "@/app/lib/definitions";
@@ -350,4 +352,39 @@ export async function getAppointments(): Promise<Array<AppointmentInfo>> {
       },
     ])
     .toArray();
+}
+
+export async function getMeet(id: string): Promise<MeetInfo> {
+  const { userId, role } = await getSession();
+  if (role !== "patient" && role !== "dentist") {
+    throw new Error("Unauthorized");
+  }
+  const db = await getDb();
+  const meets = db.collection<DbMeet>("meets");
+
+  const meet = await meets.findOne({
+    _id: new ObjectId(id),
+  });
+
+  if (!meet) {
+    throw new Error("Meet not found");
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { _id, dentistId, patientId, appointmentId, ...meetInfo } = meet;
+
+  if (role === "patient" && patientId.toString() !== userId) {
+    throw new Error("Unauthorized");
+  }
+
+  const dentist = await db
+    .collection("dentists")
+    .findOne({ userId: new ObjectId(userId) });
+
+  if (role === "dentist" && dentistId.toString() !== dentist?._id.toString()) {
+    console.log(dentist?._id.toString(), userId);
+    throw new Error("Unauthorized");
+  }
+
+  return meetInfo;
 }

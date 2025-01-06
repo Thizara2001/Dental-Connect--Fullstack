@@ -441,3 +441,12 @@ export const GotoMeetSchema = MeetSchema.pick({
 });
 
 export type GotoMeet = z.infer<typeof GotoMeetSchema>;
+
+export const MeetInfoSchema = MeetSchema.omit({
+  _id: true,
+  patientId: true,
+  dentistId: true,
+  appointmentId: true,
+});
+
+export type MeetInfo = z.infer<typeof MeetInfoSchema>;
