@@ -147,9 +147,13 @@ function NotesViewer({
 
   useEffect(() => {
     if (!isOngoing) return;
-    socket.on("update-notes", (data) => {
-      if (data !== null) setNotes(data);
-    });
+    const handleUpdateNotes = (data: string) => {
+      setNotes(data);
+    };
+    socket.on("update-notes", handleUpdateNotes);
+    return () => {
+      socket.off("update-notes", handleUpdateNotes);
+    };
   }, [isOngoing, socket]);
 
   return (
@@ -212,9 +216,13 @@ function PrescriptionViewer({
 
   useEffect(() => {
     if (!isOngoing) return;
-    socket.on("update-prescription", (data) => {
-      if (data !== null) setPrescription(data);
-    });
+    const handleUpdatePrescription = (data: string) => {
+      setPrescription(data);
+    };
+    socket.on("update-prescription", handleUpdatePrescription);
+    return () => {
+      socket.off("update-prescription", handleUpdatePrescription);
+    };
   }, [isOngoing, socket]);
 
   return (
@@ -246,11 +254,19 @@ function Chat({
 
   useEffect(() => {
     if (!isOngoing) return;
-    socket.on("receive-message", (message) => {
+    const handleReceiveMessage = (message: {
+      message: string;
+      sender: string;
+      timestamp: number;
+    }) => {
       setChat((prevChat) => {
         return [...prevChat, message];
       });
-    });
+    };
+    socket.on("receive-message", handleReceiveMessage);
+    return () => {
+      socket.off("receive-message", handleReceiveMessage);
+    };
   }, [isOngoing, socket]);
 
   return (
