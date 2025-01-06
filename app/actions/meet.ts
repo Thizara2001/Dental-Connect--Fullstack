@@ -87,3 +87,38 @@ export async function gotoMeet(data: GotoMeet) {
     throw new Error("No ongoing meets. Try again later");
   }
 }
+
+export async function endMeet(data: { meetId: string }) {
+  const { userId, role } = await getSession();
+  if (role !== "patient" && role !== "dentist") {
+    throw new Error("Unauthorized");
+  }
+
+  const db = await getDb();
+  const meets = db.collection<DbMeet>("meets");
+  const meet = await meets.findOne({ _id: new ObjectId(data.meetId) });
+  if (!meet) {
+    throw new Error("Meet not found");
+  }
+
+  if (role === "patient") {
+    if (meet.patientId.toString() !== userId) {
+      throw new Error("Unauthorized");
+    }
+  } else {
+    const dentist = await db
+      .collection("dentists")
+      .findOne({ userId: new ObjectId(userId) });
+    if (!dentist) {
+      throw new Error("Dentist not found");
+    }
+    if (meet.dentistId.toString() !== dentist._id.toString()) {
+      throw new Error("Unauthorized");
+    }
+  }
+
+  await meets.updateOne(
+    { _id: new ObjectId(data.meetId) },
+    { $set: { endTime: new Date().valueOf(), status: "ended" } },
+  );
+}

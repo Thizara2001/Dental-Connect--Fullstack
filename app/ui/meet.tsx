@@ -5,6 +5,7 @@ import { FormInput, FormTextArea } from "@/app/components/form";
 import { Button } from "@/app/components/Button";
 import React, { useEffect, useState } from "react";
 import useSockets from "@/app/hooks/sockets";
+import { endMeet } from "@/app/actions/meet";
 
 export default function Meet({
   meet,
@@ -16,12 +17,17 @@ export default function Meet({
   meetToken: string;
 }) {
   const socket = useSockets();
+  const isOngoing = meet.status === "ongoing";
 
   useEffect(() => {
+    if (!isOngoing) return;
     socket.emit("join-room", {
       meetToken,
     });
-  }, [meetToken, socket]);
+    socket.on("end-meet", () => {
+      window.location.reload();
+    });
+  }, [isOngoing, meetToken, socket]);
 
   const isDentist = role === "dentist";
   return (
@@ -35,16 +41,26 @@ export default function Meet({
               {new Date(meet.startTime).toLocaleString()}
             </p>
           </div>
-          <div>
-            <SectionSubtitle>End Time</SectionSubtitle>
-            {meet.endTime ? (
-              <p className="text-sm text-gray-600">
-                {new Date(meet.endTime).toLocaleString()}
-              </p>
-            ) : (
-              <Button purpose={"danger"}>End Meet</Button>
-            )}
-          </div>
+          {(meet.endTime || isDentist) && (
+            <div>
+              <SectionSubtitle>End Time</SectionSubtitle>
+              {meet.endTime ? (
+                <p className="text-sm text-gray-600">
+                  {new Date(meet.endTime).toLocaleString()}
+                </p>
+              ) : (
+                <Button
+                  purpose={"danger"}
+                  onClick={async () => {
+                    await endMeet({ meetId: meet._id });
+                    socket.emit("end-meet", { meetToken });
+                  }}
+                >
+                  End Meet
+                </Button>
+              )}
+            </div>
+          )}
           <div>
             <SectionSubtitle>Status</SectionSubtitle>
             <p className="text-sm text-gray-600">{meet.status}</p>
@@ -52,16 +68,25 @@ export default function Meet({
         </div>
       </div>
       {isDentist ? (
-        <NotesEditor meet={meet} meetToken={meetToken} />
+        <NotesEditor meet={meet} meetToken={meetToken} isOngoing={isOngoing} />
       ) : (
-        <NotesViewer meet={meet} />
+        <NotesViewer meet={meet} isOngoing={isOngoing} />
       )}
       {isDentist ? (
-        <PrescriptionEditor meet={meet} meetToken={meetToken} />
+        <PrescriptionEditor
+          meet={meet}
+          meetToken={meetToken}
+          isOngoing={isOngoing}
+        />
       ) : (
-        <PrescriptionViewer meet={meet} />
+        <PrescriptionViewer meet={meet} isOngoing={isOngoing} />
       )}
-      <Chat meet={meet} meetToken={meetToken} role={role} />
+      <Chat
+        meet={meet}
+        meetToken={meetToken}
+        role={role}
+        isOngoing={isOngoing}
+      />
     </div>
   );
 }
@@ -77,19 +102,22 @@ function SectionSubtitle({ children }: { children: React.ReactNode }) {
 function NotesEditor({
   meet,
   meetToken,
+  isOngoing,
 }: {
   meet: MeetInfo;
   meetToken: string;
+  isOngoing: boolean;
 }) {
   const socket = useSockets();
   const [notes, setNotes] = useState<string | undefined>(meet.notes);
 
   useEffect(() => {
+    if (!isOngoing) return;
     socket.emit("update-meet", {
       meetToken,
       data: { name: "notes", value: notes },
     });
-  });
+  }, [socket, notes, meetToken, isOngoing]);
 
   return (
     <div className={"flex flex-col gap-2"}>
@@ -97,29 +125,37 @@ function NotesEditor({
       <FormTextArea
         id={"notes"}
         name={"notes"}
-        value={notes}
+        value={notes || ""}
         onChange={(e) => {
           setNotes(e.target.value);
         }}
+        disabled={!isOngoing}
       />
     </div>
   );
 }
 
-function NotesViewer({ meet }: { meet: MeetInfo }) {
+function NotesViewer({
+  meet,
+  isOngoing,
+}: {
+  meet: MeetInfo;
+  isOngoing: boolean;
+}) {
   const socket = useSockets();
   const [notes, setNotes] = useState<string | undefined>(meet.notes);
 
   useEffect(() => {
+    if (!isOngoing) return;
     socket.on("update-notes", (data) => {
       if (data !== null) setNotes(data);
     });
-  });
+  }, [isOngoing, socket]);
 
   return (
     <div className={"flex flex-col gap-2"}>
       <SectionTitle>Notes</SectionTitle>
-      <FormTextArea id={"notes"} name={"notes"} value={notes} disabled />
+      <FormTextArea id={"notes"} name={"notes"} value={notes || ""} disabled />
     </div>
   );
 }
@@ -127,9 +163,11 @@ function NotesViewer({ meet }: { meet: MeetInfo }) {
 function PrescriptionEditor({
   meet,
   meetToken,
+  isOngoing,
 }: {
   meet: MeetInfo;
   meetToken: string;
+  isOngoing: boolean;
 }) {
   const socket = useSockets();
   const [prescription, setPrescription] = useState<string | undefined>(
@@ -137,11 +175,12 @@ function PrescriptionEditor({
   );
 
   useEffect(() => {
+    if (!isOngoing) return;
     socket.emit("update-meet", {
       meetToken,
       data: { name: "prescription", value: prescription },
     });
-  }, [socket, prescription, meetToken]);
+  }, [socket, prescription, meetToken, isOngoing]);
 
   return (
     <div className={"flex flex-col gap-2"}>
@@ -149,26 +188,34 @@ function PrescriptionEditor({
       <FormTextArea
         id={"prescription"}
         name={"prescription"}
-        value={prescription}
+        value={prescription || ""}
         onChange={(e) => {
           setPrescription(e.target.value);
         }}
+        disabled={!isOngoing}
       />
     </div>
   );
 }
 
-function PrescriptionViewer({ meet }: { meet: MeetInfo }) {
+function PrescriptionViewer({
+  meet,
+  isOngoing,
+}: {
+  meet: MeetInfo;
+  isOngoing: boolean;
+}) {
   const socket = useSockets();
   const [prescription, setPrescription] = useState<string | undefined>(
     meet.prescription,
   );
 
   useEffect(() => {
+    if (!isOngoing) return;
     socket.on("update-prescription", (data) => {
       if (data !== null) setPrescription(data);
     });
-  }, [socket]);
+  }, [isOngoing, socket]);
 
   return (
     <div className={"flex flex-col gap-2"}>
@@ -176,7 +223,7 @@ function PrescriptionViewer({ meet }: { meet: MeetInfo }) {
       <FormTextArea
         id={"prescription"}
         name={"prescription"}
-        value={prescription}
+        value={prescription || ""}
         disabled
       />
     </div>
@@ -187,21 +234,24 @@ function Chat({
   meet,
   meetToken,
   role,
+  isOngoing,
 }: {
   meet: MeetInfo;
   meetToken: string;
   role: string;
+  isOngoing: boolean;
 }) {
   const socket = useSockets();
   const [chat, setChat] = useState(meet.chat || []);
 
   useEffect(() => {
+    if (!isOngoing) return;
     socket.on("receive-message", (message) => {
       setChat((prevChat) => {
         return [...prevChat, message];
       });
     });
-  }, [socket]);
+  }, [isOngoing, socket]);
 
   return (
     <div className={"flex flex-col gap-2"}>
@@ -230,10 +280,12 @@ function Chat({
               );
             })
           ) : (
-            <p className="text-sm text-gray-600">No messages yet</p>
+            <p className="text-sm text-gray-600">
+              {isOngoing ? "No messages yet" : "No messages"}
+            </p>
           )}
         </div>
-        <ChatBox meetToken={meetToken} />
+        {isOngoing && <ChatBox meetToken={meetToken} />}
       </div>
     </div>
   );

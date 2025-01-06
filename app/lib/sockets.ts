@@ -29,7 +29,9 @@ const handlers = {
       { $set: { [data.name]: data.value } },
     );
     socket.to(meetId).emit(`update-${data.name}`, data.value);
-    console.log(`Socket ${socket.id} updated meet ${meetId}`);
+    console.log(
+      `Socket ${socket.id} updated meet ${meetId} {${data.name}: ${data.value}}`,
+    );
   },
 
   onSendMessage: async (
@@ -63,6 +65,16 @@ const handlers = {
     console.log(`Socket ${socket.id} sent message to meet ${meetId}`);
   },
 
+  onEndMeet: async (
+    socket: Socket,
+    io: Server,
+    { meetToken }: { meetToken: string },
+  ) => {
+    const { meetId } = await verifyMeetToken(meetToken);
+    io.to(meetId).emit("end-meet");
+    console.log(`Socket ${socket.id} ended meet ${meetId}`);
+  },
+
   onDisconnect: (socket: Socket) => {
     console.log(`User disconnected: ${socket.id}`);
   },
@@ -82,6 +94,10 @@ export function registerSocketHandlers(io: Server) {
 
     socket.on("send-message", async (data) => {
       await handlers.onSendMessage(socket, io, data);
+    });
+
+    socket.on("end-meet", async (data) => {
+      await handlers.onEndMeet(socket, io, data);
     });
 
     socket.on("disconnect", () => {
