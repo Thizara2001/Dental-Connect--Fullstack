@@ -1,6 +1,8 @@
 "use server";
 
 import {
+  AdminProfile,
+  AdminProfileSchema,
   DbClinic,
   DbDentist,
   DbPatient,
@@ -99,6 +101,41 @@ export async function updateDentistProfile(
   const result = await dentists.updateOne(
     { userId: new ObjectId(userId) },
     { $set: updatedDentistData },
+    { upsert: true },
+  );
+
+  if (!result.acknowledged) {
+    return {
+      message: "Failed to update profile",
+    };
+  }
+
+  return {
+    message: "Profile updated",
+  };
+}
+
+export async function updateAdminProfile(data: AdminProfile) {
+  const { userId, role } = await getSession();
+
+  if (role !== "admin") {
+    redirect("/login");
+  }
+
+  const validatedFields = AdminProfileSchema.safeParse(data);
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.issues,
+    };
+  }
+
+  const db = await getDb();
+  const admins = db.collection<AdminProfile>("admins");
+
+  const result = await admins.updateOne(
+    { userId: new ObjectId(userId) },
+    { $set: data },
     { upsert: true },
   );
 

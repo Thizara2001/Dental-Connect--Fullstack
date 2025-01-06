@@ -4,8 +4,10 @@ import { verifySession } from "@/app/lib/session";
 import { redirect } from "next/navigation";
 import getDb from "@/app/lib/db";
 import {
+  AdminProfile,
   AppointmentInfo,
   Clinic,
+  DbAdmin,
   DbAppointment,
   DbDentist,
   DbMeet,
@@ -121,6 +123,34 @@ export async function getDentist(): Promise<DentistProfile> {
         },
       ],
       specialties: [{ speciality: "", description: "" }],
+    }
+  );
+}
+
+export async function getAdmin(): Promise<AdminProfile> {
+  const { isAuth, userId, role } = await getSession();
+  if (!isAuth || role !== "admin") {
+    redirect("/login");
+  }
+  const db = await getDb();
+  const admins = db.collection<DbAdmin>("admins");
+  const result = await admins.findOne<AdminProfile>(
+    { userId: new ObjectId(userId) },
+    { projection: { _id: 0, userId: 0 } },
+  );
+  return (
+    result ?? {
+      fullName: "",
+      dob: "",
+      address: {
+        line1: "",
+        line2: "",
+        city: "",
+        state: "",
+        country: "",
+      },
+      phoneNumbers: [{ number: "" }],
+      race: "",
     }
   );
 }

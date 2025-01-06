@@ -30,7 +30,9 @@ export const UserSchema = z.object({
     .trim(),
   email: z.string().email({ message: "Please enter a valid email." }).trim(),
   passwordHash: z.string(),
-  role: z.string().regex(/^(patient|dentist)$/, { message: "Invalid role." }),
+  role: z
+    .string()
+    .regex(/^(patient|dentist|admin)$/, { message: "Invalid role." }),
 });
 
 export type User = z.infer<typeof UserSchema>;
@@ -40,8 +42,10 @@ export type DbUser = Omit<User, "_id">;
 export const SignupSchema = UserSchema.omit({
   _id: true,
   passwordHash: true,
+  role: true,
 }).extend({
   password: PasswordSchema,
+  role: z.string().regex(/^(patient|dentist)$/, { message: "Invalid role." }),
 });
 
 export type SignupFormState =
@@ -274,6 +278,21 @@ export const DentistInfoSchema = DentistSchema.pick({
 });
 
 export type DentistInfo = z.infer<typeof DentistInfoSchema>;
+
+export const AdminSchema = GenericPersonSchema;
+
+export type Admin = z.infer<typeof AdminSchema>;
+
+export type DbAdmin = Omit<Admin, "_id" | "userId"> & {
+  userId: ObjectId;
+};
+
+export const AdminProfileSchema = AdminSchema.omit({
+  _id: true,
+  userId: true,
+});
+
+export type AdminProfile = z.infer<typeof AdminProfileSchema>;
 
 export const ScheduleSchema = z.object({
   _id: z.string(),
