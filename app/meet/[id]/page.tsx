@@ -1,5 +1,6 @@
 import { getMeet, getSession } from "@/app/lib/dal";
 import Meet from "@/app/ui/meet";
+import { createMeetToken } from "@/app/lib/crypto";
 
 export default async function MeetPage({
   params,
@@ -7,11 +8,12 @@ export default async function MeetPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { role } = await getSession();
+  const { userId, role } = await getSession();
   if (role !== "patient" && role !== "dentist") {
     throw new Error("Unauthorized");
   }
   const meet = await getMeet(id);
+  const meetToken = await createMeetToken({ meetId: id, userId, role });
   return (
     <div className={"flex flex-col gap-4"}>
       <div
@@ -21,7 +23,7 @@ export default async function MeetPage({
       >
         <h1 className={"flex-1 text-4xl"}>Meet</h1>
       </div>
-      <Meet meet={meet} role={role} />
+      <Meet meet={meet} role={role} meetToken={meetToken} />
     </div>
   );
 }

@@ -6,6 +6,12 @@ export type SessionPayload = {
   role: string;
 };
 
+export type MeetTokenPayload = {
+  meetId: string;
+  userId: string;
+  role: string;
+};
+
 const PasswordSchema = z
   .string()
   .min(8, { message: "Be at least 8 characters long" })
@@ -419,7 +425,7 @@ export const MeetSchema = z.object({
           .string()
           .regex(/^(patient|dentist)$/, { message: "Invalid sender." }),
         message: z.string().nonempty({ message: "Message is required." }),
-        timestamp: z.string().datetime("Invalid timestamp."),
+        timestamp: z.number(),
       }),
     )
     .optional(),
@@ -447,6 +453,6 @@ export const MeetInfoSchema = MeetSchema.omit({
   patientId: true,
   dentistId: true,
   appointmentId: true,
-});
+}).extend({ _id: z.string() });
 
 export type MeetInfo = z.infer<typeof MeetInfoSchema>;

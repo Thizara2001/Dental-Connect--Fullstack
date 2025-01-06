@@ -362,16 +362,36 @@ export async function getMeet(id: string): Promise<MeetInfo> {
   const db = await getDb();
   const meets = db.collection<DbMeet>("meets");
 
-  const meet = await meets.findOne({
-    _id: new ObjectId(id),
-  });
+  const meet = await meets.findOne<
+    MeetInfo & {
+      dentistId: ObjectId;
+      patientId: ObjectId;
+    }
+  >(
+    {
+      _id: new ObjectId(id),
+    },
+    {
+      projection: {
+        _id: { $toString: "$_id" },
+        dentistId: 1,
+        patientId: 1,
+        startTime: 1,
+        endTime: 1,
+        status: 1,
+        notes: 1,
+        prescription: 1,
+        chat: 1,
+      },
+    },
+  );
 
   if (!meet) {
     throw new Error("Meet not found");
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { _id, dentistId, patientId, appointmentId, ...meetInfo } = meet;
+  const { dentistId, patientId, ...meetInfo } = meet;
 
   if (role === "patient" && patientId.toString() !== userId) {
     throw new Error("Unauthorized");
