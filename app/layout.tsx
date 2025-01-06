@@ -31,6 +31,9 @@ export default async function RootLayout({
       <body
         className={`flex flex-col w-lvw h-lvh overflow-clip ${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        <div className="absolute top-0 left-0 box-content flex flex-col justify-center items-center h-full w-full -z-10 bg-teeth-pattern animate-pulse">
+          {/* Background svg of a teeth pattern */}
+        </div>
         <Header />
         <div className={"flex-1 overflow-y-auto px-4 sm:px-12 lg:px-60"}>
           {children}
