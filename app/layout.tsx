@@ -35,7 +35,11 @@ export default async function RootLayout({
           {/* Background svg of a teeth pattern */}
         </div>
         <Header />
-        <div className={"flex-1 overflow-y-auto px-4 sm:px-12 lg:px-60"}>
+        <div
+          className={
+            "flex-1 overflow-y-auto px-4 sm:px-12 lg:px-60 scroll-smooth"
+          }
+        >
           {children}
         </div>
         <Footer />
