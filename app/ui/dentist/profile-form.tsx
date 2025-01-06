@@ -61,7 +61,7 @@ export default function ProfileForm({ dentist }: { dentist: DentistProfile }) {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className={"flex flex-row flex-wrap gap-4 p-4"}
+      className={"flex flex-row flex-wrap gap-10 p-4"}
     >
       {message && (
         <div className={"w-full"}>
@@ -69,45 +69,47 @@ export default function ProfileForm({ dentist }: { dentist: DentistProfile }) {
         </div>
       )}
 
-      <div className={"flex-1 min-w-full md:min-w-[30rem]"}>
-        <FormInput
-          id={"fullName"}
-          label={"Full Name"}
-          name={"fullName"}
-          placeholder={"Full Name"}
-          register={register}
-        />
-        {errors.fullName && (
-          <FormText status={"error"}>{errors.fullName.message}</FormText>
-        )}
-      </div>
+      <FormFieldArray legend={"Personal"}>
+        <div className={"flex-1 min-w-full md:min-w-[30rem]"}>
+          <FormInput
+            id={"fullName"}
+            label={"Full Name"}
+            name={"fullName"}
+            placeholder={"Full Name"}
+            register={register}
+          />
+          {errors.fullName && (
+            <FormText status={"error"}>{errors.fullName.message}</FormText>
+          )}
+        </div>
 
-      <div className={"flex-1 min-w-full sm:min-w-60 sm:max-w-60"}>
-        <FormInput
-          id={"dob"}
-          label={"Date of Birth"}
-          name={"dob"}
-          placeholder={"Date of Birth"}
-          type={"date"}
-          register={register}
-        />
-        {errors.dob && (
-          <FormText status={"error"}>{errors.dob.message}</FormText>
-        )}
-      </div>
+        <div className={"flex-1 min-w-full sm:min-w-60 sm:max-w-60"}>
+          <FormInput
+            id={"dob"}
+            label={"Date of Birth"}
+            name={"dob"}
+            placeholder={"Date of Birth"}
+            type={"date"}
+            register={register}
+          />
+          {errors.dob && (
+            <FormText status={"error"}>{errors.dob.message}</FormText>
+          )}
+        </div>
 
-      <div className={"flex-1 min-w-full sm:min-w-60 sm:max-w-60"}>
-        <FormInput
-          id={"race"}
-          label={"Race"}
-          name={"race"}
-          placeholder={"Race"}
-          register={register}
-        />
-        {errors.race && (
-          <FormText status={"error"}>{errors.race.message}</FormText>
-        )}
-      </div>
+        <div className={"flex-1 min-w-full sm:min-w-60 sm:max-w-60"}>
+          <FormInput
+            id={"race"}
+            label={"Race"}
+            name={"race"}
+            placeholder={"Race"}
+            register={register}
+          />
+          {errors.race && (
+            <FormText status={"error"}>{errors.race.message}</FormText>
+          )}
+        </div>
+      </FormFieldArray>
 
       <FormFieldArray legend={"Home Address"}>
         <div className={"flex-1 min-w-full sm:min-w-80"}>
@@ -232,7 +234,7 @@ export default function ProfileForm({ dentist }: { dentist: DentistProfile }) {
               )}
             </div>
             <div>
-              <FormFieldArray legend={"Address"}>
+              <FormFieldArray legend={"Address"} legendClassName={"text-base"}>
                 <div className={"flex-1 min-w-full sm:min-w-80"}>
                   <FormInput
                     id={`clinics.${index}.address.line1`}
@@ -360,19 +362,20 @@ export default function ProfileForm({ dentist }: { dentist: DentistProfile }) {
           </FormField>
         ))}
       </FormFieldArray>
+      <div className={"flex gap-2 flex-wrap w-full"}>
+        <Button type="submit" disabled={!isDirty || isSubmitting}>
+          Update
+        </Button>
 
-      <Button type="submit" disabled={!isDirty || isSubmitting}>
-        Update
-      </Button>
-
-      <Button
-        purpose={"danger"}
-        type={"button"}
-        onClick={onReset}
-        disabled={!isDirty || isSubmitting}
-      >
-        Reset
-      </Button>
+        <Button
+          purpose={"danger"}
+          type={"button"}
+          onClick={onReset}
+          disabled={!isDirty || isSubmitting}
+        >
+          Reset
+        </Button>
+      </div>
     </form>
   );
 }

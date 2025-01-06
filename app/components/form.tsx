@@ -118,17 +118,23 @@ export function FormText({
 export function FormFieldArray({
   legend,
   add,
+  legendClassName,
   children,
 }: {
   legend?: string;
   add?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  legendClassName?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div
-      className={"p-2 w-full rounded-lg outline outline-1 outline-gray-500/50"}
-    >
-      {legend && <p className={"mb-2 font-bold text-gray-500"}>{legend}</p>}
+    <div className={"p-2 w-full"}>
+      {legend && (
+        <p
+          className={`mb-2 font-bold text-2xl text-gray-500 ${legendClassName}`}
+        >
+          {legend}
+        </p>
+      )}
       <div className={"flex flex-row flex-wrap gap-4"}>
         {children}
         {add && (
@@ -151,7 +157,11 @@ export function FormField({
   children: React.ReactNode;
 }) {
   return (
-    <div className={"flex flex-row flex-wrap gap-4"}>
+    <div
+      className={
+        "flex flex-row flex-wrap gap-4 p-2 rounded-lg outline outline-1 outline-gray-500/50"
+      }
+    >
       {children}
       <Button
         purpose={"danger"}

@@ -72,45 +72,47 @@ export default function ProfileForm({ patient }: { patient: PatientProfile }) {
         </div>
       )}
 
-      <div className={"flex-1 min-w-full md:min-w-[30rem]"}>
-        <FormInput
-          id={"fullName"}
-          label={"Full Name"}
-          name={"fullName"}
-          placeholder={"Full Name"}
-          register={register}
-        />
-        {errors.fullName && (
-          <FormText status={"error"}>{errors.fullName.message}</FormText>
-        )}
-      </div>
+      <FormFieldArray legend={"Personal"}>
+        <div className={"flex-1 min-w-full md:min-w-[30rem]"}>
+          <FormInput
+            id={"fullName"}
+            label={"Full Name"}
+            name={"fullName"}
+            placeholder={"Full Name"}
+            register={register}
+          />
+          {errors.fullName && (
+            <FormText status={"error"}>{errors.fullName.message}</FormText>
+          )}
+        </div>
 
-      <div className={"flex-1 min-w-full sm:min-w-60 sm:max-w-60"}>
-        <FormInput
-          id={"dob"}
-          label={"Date of Birth"}
-          name={"dob"}
-          placeholder={"Date of Birth"}
-          type={"date"}
-          register={register}
-        />
-        {errors.dob && (
-          <FormText status={"error"}>{errors.dob.message}</FormText>
-        )}
-      </div>
+        <div className={"flex-1 min-w-full sm:min-w-60 sm:max-w-60"}>
+          <FormInput
+            id={"dob"}
+            label={"Date of Birth"}
+            name={"dob"}
+            placeholder={"Date of Birth"}
+            type={"date"}
+            register={register}
+          />
+          {errors.dob && (
+            <FormText status={"error"}>{errors.dob.message}</FormText>
+          )}
+        </div>
 
-      <div className={"flex-1 min-w-full sm:min-w-60 sm:max-w-60"}>
-        <FormInput
-          id={"race"}
-          label={"Race"}
-          name={"race"}
-          placeholder={"Race"}
-          register={register}
-        />
-        {errors.race && (
-          <FormText status={"error"}>{errors.race.message}</FormText>
-        )}
-      </div>
+        <div className={"flex-1 min-w-full sm:min-w-60 sm:max-w-60"}>
+          <FormInput
+            id={"race"}
+            label={"Race"}
+            name={"race"}
+            placeholder={"Race"}
+            register={register}
+          />
+          {errors.race && (
+            <FormText status={"error"}>{errors.race.message}</FormText>
+          )}
+        </div>
+      </FormFieldArray>
 
       <FormFieldArray legend={"Address"}>
         <div className={"flex-1 min-w-full sm:min-w-80"}>
