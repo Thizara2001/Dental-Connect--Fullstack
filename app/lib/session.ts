@@ -2,7 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import { SessionPayload } from "@/app/lib/definitions";
-import Config from "@/app/lib/config";
+import Config from "@/config";
 import { cache } from "react";
 
 const encodedKey = new TextEncoder().encode(Config.JWT_SECRET);

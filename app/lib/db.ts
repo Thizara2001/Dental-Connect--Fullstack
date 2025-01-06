@@ -1,5 +1,5 @@
 import { MongoClient } from "mongodb";
-import Config from "@/app/lib/config";
+import Config from "@/config";
 
 const options = {};
 

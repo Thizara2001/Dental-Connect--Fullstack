@@ -1,5 +1,5 @@
 import bcrypt from "bcrypt";
-import Config from "@/app/lib/config";
+import Config from "@/config";
 import { MeetTokenPayload } from "@/app/lib/definitions";
 import { jwtVerify, SignJWT } from "jose";
 
