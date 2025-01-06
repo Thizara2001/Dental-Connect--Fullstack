@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import React from "react";
 import Header from "@/app/ui/header";
-import Nav from "@/app/ui/nav";
+import Footer from "@/app/ui/footer";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -29,11 +29,13 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`flex flex-col w-lvw h-lvh overflow-clip ${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <Header />
-        <Nav />
-        {children}
+        <div className={"flex-1 overflow-y-auto px-4 sm:px-12 lg:px-60"}>
+          {children}
+        </div>
+        <Footer />
       </body>
     </html>
   );

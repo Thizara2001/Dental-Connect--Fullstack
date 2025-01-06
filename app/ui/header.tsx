@@ -2,22 +2,31 @@ import Image from "next/image";
 import React from "react";
 import { verifySession } from "@/app/lib/session";
 import { HeaderLink } from "@/app/components/HeaderLink";
+import NavLink from "@/app/components/NavLink";
 
 export default async function Header() {
   const { isAuth } = await verifySession();
 
   return (
     <div>
-      <header className="flex flex-col sm:flex-row items-center justify-around flex-wrap p-4 gap-4 bg-blue-950">
+      <header className="flex flex-col sm:flex-row items-center justify-around flex-wrap p-4 gap-4 bg-blue-950 rounded-b-3xl">
         <div
           className={
-            "flex flex-row items-center gap-4 flex-1 justify-center sm:justify-start"
+            "flex flex-row items-center gap-4 justify-center sm:justify-start"
           }
         >
           <Image src={"/images/logo.png"} alt={"Logo"} width={50} height={50} />
           <h1 className={"min-w-min text-nowrap text-2xl font-bold text-white"}>
             Dental Connect
           </h1>
+        </div>
+        <div className={"w-full sm:w-auto sm:flex-1 overflow-x-auto"}>
+          <nav className={"flex flex-row items-center"}>
+            <NavLink href={"/"}>Home</NavLink>
+            <NavLink href={""}>Find a Dentist</NavLink>
+            <NavLink href={""}>About</NavLink>
+            <NavLink href={""}>Contact</NavLink>
+          </nav>
         </div>
         <div className={"flex flex-row items-center gap-2"}>
           {isAuth ? (
