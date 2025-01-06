@@ -250,3 +250,103 @@ export function FormTextArea({
     </div>
   );
 }
+
+type FormRatingProps = {
+  id: string;
+  label?: string;
+  name: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  register?: any;
+  rating: number;
+  setRating: (rating: number) => void;
+} & React.InputHTMLAttributes<HTMLInputElement>;
+
+export function FormRating({
+  id,
+  label,
+  name,
+  register,
+  rating,
+  setRating,
+  disabled,
+  ...props
+}: FormRatingProps) {
+  if (!register) {
+    register = (name: string) => {
+      return { name };
+    };
+  }
+
+  return (
+    <div className={"flex flex-col gap-2"}>
+      {label && <FormLabel htmlFor={id}>{label}</FormLabel>}
+      <input
+        id={id}
+        type={"hidden"}
+        {...props}
+        {...register(name)}
+        disabled={disabled}
+      />
+      <div className={"flex items-center gap-2"}>
+        <FormRatingStar
+          position={1}
+          rating={rating}
+          setRating={setRating}
+          disabled={disabled}
+        />
+        <FormRatingStar
+          position={2}
+          rating={rating}
+          setRating={setRating}
+          disabled={disabled}
+        />
+        <FormRatingStar
+          position={3}
+          rating={rating}
+          setRating={setRating}
+          disabled={disabled}
+        />
+        <FormRatingStar
+          position={4}
+          rating={rating}
+          setRating={setRating}
+          disabled={disabled}
+        />
+        <FormRatingStar
+          position={5}
+          rating={rating}
+          setRating={setRating}
+          disabled={disabled}
+        />
+      </div>
+    </div>
+  );
+}
+
+type FormRatingStarProps = {
+  position: number;
+  rating: number;
+  setRating: (rating: number) => void;
+  disabled?: boolean;
+};
+
+export function FormRatingStar({
+  position,
+  rating,
+  setRating,
+  disabled,
+}: FormRatingStarProps) {
+  return (
+    <button
+      type={"button"}
+      className={`w-10 h-10`}
+      onClick={() => setRating(position)}
+      disabled={disabled}
+    >
+      <Icon
+        icon={rating >= position ? ["fas", "star"] : ["far", "star"]}
+        className={"w-10 h-10 text-yellow-500"}
+      />
+    </button>
+  );
+}

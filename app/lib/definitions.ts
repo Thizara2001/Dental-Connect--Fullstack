@@ -390,6 +390,13 @@ export const AppointmentSchema = z.object({
         Object.values(payment).filter((method) => method === true).length > 0,
       { message: "Select at least one payment method." },
     ),
+  rating: z
+    .number()
+    .int()
+    .min(0, { message: "Rating must be between 0 and 5." })
+    .max(5, { message: "Rating must be between 0 and 5." })
+    .optional(),
+  review: z.string().optional(),
 });
 
 export type Appointment = z.infer<typeof AppointmentSchema>;
@@ -419,9 +426,24 @@ export type AppointmentInfo = z.infer<typeof AppointmentInfoSchema>;
 export const NewAppointmentSchema = AppointmentSchema.omit({
   _id: true,
   userId: true,
+  rating: true,
+  review: true,
 });
 
 export type NewAppointment = z.infer<typeof NewAppointmentSchema>;
+
+export const ReviewAppointmentSchema = AppointmentSchema.pick({
+  _id: true,
+  review: true,
+}).extend({
+  rating: z
+    .number()
+    .int()
+    .min(0, { message: "Rating must be between 0 and 5." })
+    .max(5, { message: "Rating must be between 0 and 5." }),
+});
+
+export type ReviewAppointment = z.infer<typeof ReviewAppointmentSchema>;
 
 export const MeetSchema = z.object({
   _id: z.string(),

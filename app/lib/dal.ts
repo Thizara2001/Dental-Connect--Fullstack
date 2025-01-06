@@ -378,10 +378,109 @@ export async function getAppointments(): Promise<Array<AppointmentInfo>> {
           date: 1,
           time: 1,
           reason: 1,
+          rating: 1,
+          review: 1,
         },
       },
     ])
     .toArray();
+}
+
+export async function getAppointment(
+  id: string,
+): Promise<AppointmentInfo | null> {
+  const { isAuth, userId, role } = await getSession();
+  let matchClause = {};
+  if (!isAuth) {
+    redirect("/login");
+  } else if (role === "patient") {
+    matchClause = { _id: new ObjectId(id), userId: new ObjectId(userId) };
+  } else if (role === "dentist") {
+    const db = await getDb();
+    const dentist = await db
+      .collection("dentists")
+      .findOne({ userId: new ObjectId(userId) });
+    if (!dentist) {
+      throw new Error("Dentist not found");
+    }
+    matchClause = { _id: new ObjectId(id), dentistId: dentist._id };
+  } else {
+    throw new Error("Unauthorized");
+  }
+  const db = await getDb();
+  const appointments = db.collection<DbAppointment>("appointments");
+  return appointments
+    .aggregate<AppointmentInfo>([
+      { $match: matchClause },
+      {
+        $lookup: {
+          from: "clinics",
+          localField: "clinicId",
+          foreignField: "_id",
+          pipeline: [
+            {
+              $project: {
+                name: 1,
+              },
+            },
+          ],
+          as: "clinic",
+        },
+      },
+      {
+        $unwind: "$clinic",
+      },
+      {
+        $lookup: {
+          from: "dentists",
+          localField: "dentistId",
+          foreignField: "_id",
+          pipeline: [
+            {
+              $project: {
+                fullName: 1,
+              },
+            },
+          ],
+          as: "dentist",
+        },
+      },
+      {
+        $unwind: "$dentist",
+      },
+      {
+        $lookup: {
+          from: "patients",
+          localField: "userId",
+          foreignField: "userId",
+          pipeline: [
+            {
+              $project: {
+                fullName: 1,
+              },
+            },
+          ],
+          as: "patient",
+        },
+      },
+      {
+        $unwind: "$patient",
+      },
+      {
+        $project: {
+          _id: { $toString: "$_id" },
+          clinic: "$clinic.name",
+          dentist: "$dentist.fullName",
+          patient: "$patient.fullName",
+          date: 1,
+          time: 1,
+          reason: 1,
+          rating: 1,
+          review: 1,
+        },
+      },
+    ])
+    .next();
 }
 
 export async function getMeet(id: string): Promise<MeetInfo> {

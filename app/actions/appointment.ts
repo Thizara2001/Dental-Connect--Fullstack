@@ -1,6 +1,10 @@
 "use server";
 
-import { DbAppointment, NewAppointment } from "@/app/lib/definitions";
+import {
+  DbAppointment,
+  NewAppointment,
+  ReviewAppointment,
+} from "@/app/lib/definitions";
 import getDb from "@/app/lib/db";
 import { ObjectId } from "bson";
 import { getSession } from "@/app/lib/dal";
@@ -28,4 +32,22 @@ export async function newAppointment(appointment: NewAppointment) {
   }
 
   return { message: "Failed to create appointment" };
+}
+
+export async function reviewAppointment(review: ReviewAppointment) {
+  const db = await getDb();
+  const appointments = db.collection<DbAppointment>("appointments");
+
+  const { _id, ...data } = review;
+
+  const result = await appointments.updateOne(
+    { _id: new ObjectId(_id) },
+    { $set: data },
+  );
+
+  if (result.modifiedCount) {
+    return { message: "Appointment reviewed successfully" };
+  }
+
+  return { message: "Failed to review appointment" };
 }

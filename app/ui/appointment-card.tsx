@@ -8,9 +8,11 @@ import { useState } from "react";
 export default function AppointmentCard({
   appointment,
   role,
+  noActions,
 }: {
   appointment: AppointmentInfo;
   role: "dentist" | "patient";
+  noActions?: boolean;
 }) {
   const [error, setError] = useState<Error | null>(null);
   return (
@@ -46,27 +48,29 @@ export default function AppointmentCard({
         <span className="text-gray-500">Reason: </span>
         {appointment.reason}
       </p>
-      <div
-        className={
-          "flex flex-wrap gap-2 items-center mt-2 pt-2 border-t border-solid border-gray-500/50"
-        }
-      >
-        <Button
-          purpose="primary"
-          onClick={async () => {
-            try {
-              await gotoMeet({
-                appointmentId: appointment._id,
-              });
-            } catch (e) {
-              setError(e as Error);
-            }
-          }}
+      {!noActions && (
+        <div
+          className={
+            "flex flex-wrap gap-2 items-center mt-2 pt-2 border-t border-solid border-gray-500/50"
+          }
         >
-          Goto Meet
-        </Button>
-        {error && <p className="text-red-500">{error.message}</p>}
-      </div>
+          <Button
+            purpose="primary"
+            onClick={async () => {
+              try {
+                await gotoMeet({
+                  appointmentId: appointment._id,
+                });
+              } catch (e) {
+                setError(e as Error);
+              }
+            }}
+          >
+            Goto Meet
+          </Button>
+          {error && <p className="text-red-500">{error.message}</p>}
+        </div>
+      )}
     </div>
   );
 }
