@@ -4,8 +4,9 @@ import React from "react";
 import { FormLabel } from "@/app/components/form";
 import { Button } from "@/app/components/Button";
 import { DentistInfo } from "@/app/lib/definitions";
-import { searchDentists } from "@/app/actions/dentists";
+import { getAvgRating, searchDentists } from "@/app/actions/dentists";
 import { useAppointmentContext } from "@/app/contexts/Appointment";
+import RatingViewer from "@/app/components/RatingViewer";
 
 type FormDentistSelectorProps = {
   id: string;
@@ -41,7 +42,9 @@ export function FormDentistSelector({
       reset();
     }
     const results = await searchDentists(query);
-    console.log(results);
+    for (const dentist of results) {
+      dentist.rating = await getAvgRating(dentist._id);
+    }
     setSearchList(results);
   };
 
@@ -75,9 +78,34 @@ export function FormDentistSelector({
                 className="form-radio h-4 w-4 text-blue-600 transition"
                 {...register(name)}
               />
-              <label htmlFor={`${id}-${dentist._id}`}>
-                <div className="text-sm font-medium">{dentist.fullName}</div>
-                <div className="text-sm text-gray-500">{dentist.race}</div>
+              <label
+                htmlFor={`${id}-${dentist._id}`}
+                className={"flex gap-4 bg-foreground p-4 rounded-md"}
+              >
+                <div>
+                  <div className="text-background font-medium">
+                    {dentist.fullName}
+                  </div>
+                  <div className="text-gray-500">
+                    <span className={"font-medium"}>Race: </span>
+                    {dentist.race}
+                  </div>
+                  <RatingViewer rating={dentist.rating} />
+                </div>
+                <div
+                  className={"flex flex-col gap-1 p-2 bg-background rounded-md"}
+                >
+                  <div className="text-foreground">Specialities:</div>
+                  {dentist.specialties ? (
+                    dentist.specialties.map((s, i) => (
+                      <div key={i} className="text-gray-600/80">
+                        {s.speciality}
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-gray-500 italic">No specialities</div>
+                  )}
+                </div>
               </label>
             </div>
           ))

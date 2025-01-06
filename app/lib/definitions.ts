@@ -275,6 +275,7 @@ export const DentistInfoSchema = DentistSchema.pick({
 }).extend({
   _id: z.string(),
   clinics: z.array(ClinicSchema),
+  rating: z.number().nullable(),
 });
 
 export type DentistInfo = z.infer<typeof DentistInfoSchema>;
