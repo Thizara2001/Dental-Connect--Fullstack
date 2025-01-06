@@ -3,6 +3,7 @@ import React from "react";
 import { verifySession } from "@/app/lib/session";
 import { HeaderLink } from "@/app/components/HeaderLink";
 import NavLink from "@/app/components/NavLink";
+import Icon from "@/app/components/Icon";
 
 export default async function Header() {
   const { isAuth } = await verifySession();
@@ -30,11 +31,20 @@ export default async function Header() {
         </div>
         <div className={"flex flex-row items-center gap-2"}>
           {isAuth ? (
-            <HeaderLink href={"/logout"}>Logout</HeaderLink>
+            <HeaderLink href={"/logout"}>
+              <Icon icon={["fas", "sign-out"]} className={"w-5"} />
+              Logout
+            </HeaderLink>
           ) : (
             <>
-              <HeaderLink href={"/login"}>Login</HeaderLink>
-              <HeaderLink href={"/signup"}>Signup</HeaderLink>
+              <HeaderLink href={"/login"}>
+                <Icon icon={["fas", "sign-in"]} className={"w-5"} />
+                Login
+              </HeaderLink>
+              <HeaderLink href={"/signup"}>
+                <Icon icon={["fas", "user-plus"]} className={"w-5"} />
+                Signup
+              </HeaderLink>
             </>
           )}
         </div>

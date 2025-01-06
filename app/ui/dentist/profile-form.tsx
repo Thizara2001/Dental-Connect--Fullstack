@@ -12,6 +12,7 @@ import {
   FormText,
 } from "@/app/components/form";
 import { Button } from "@/app/components/Button";
+import Icon from "@/app/components/Icon";
 
 export default function ProfileForm({ dentist }: { dentist: DentistProfile }) {
   const [message, setMessage] = useState<string>();
@@ -69,7 +70,14 @@ export default function ProfileForm({ dentist }: { dentist: DentistProfile }) {
         </div>
       )}
 
-      <FormFieldArray legend={"Personal"}>
+      <FormFieldArray
+        legend={
+          <>
+            <Icon icon={"user"} className={"w-6"} />
+            Personal
+          </>
+        }
+      >
         <div className={"flex-1 min-w-full md:min-w-[30rem]"}>
           <FormInput
             id={"fullName"}
@@ -111,7 +119,14 @@ export default function ProfileForm({ dentist }: { dentist: DentistProfile }) {
         </div>
       </FormFieldArray>
 
-      <FormFieldArray legend={"Home Address"}>
+      <FormFieldArray
+        legend={
+          <>
+            <Icon icon={"home"} className={"w-6"} />
+            Home Address
+          </>
+        }
+      >
         <div className={"flex-1 min-w-full sm:min-w-80"}>
           <FormInput
             id={"address.line1"}
@@ -174,7 +189,12 @@ export default function ProfileForm({ dentist }: { dentist: DentistProfile }) {
       </FormFieldArray>
 
       <FormFieldArray
-        legend={"Phone Numbers"}
+        legend={
+          <>
+            <Icon icon={"phone"} className={"w-6"} />
+            Phone Numbers
+          </>
+        }
         add={() => addPhone({ number: "" })}
       >
         {phoneFields.map((field, index) => (
@@ -203,7 +223,12 @@ export default function ProfileForm({ dentist }: { dentist: DentistProfile }) {
       </FormFieldArray>
 
       <FormFieldArray
-        legend={"Clinics"}
+        legend={
+          <>
+            <Icon icon={"clinic-medical"} className={"w-6"} />
+            Clinics
+          </>
+        }
         add={() =>
           addClinic({
             name: "",
@@ -321,7 +346,12 @@ export default function ProfileForm({ dentist }: { dentist: DentistProfile }) {
       </FormFieldArray>
 
       <FormFieldArray
-        legend={"Specialties"}
+        legend={
+          <>
+            <Icon icon={"stethoscope"} className={"w-6"} />
+            Specialties
+          </>
+        }
         add={() =>
           addSpecialty({
             speciality: "",

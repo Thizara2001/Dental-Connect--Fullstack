@@ -1,5 +1,6 @@
 import React from "react";
 import { Button } from "@/app/components/Button";
+import Icon from "@/app/components/Icon";
 
 type FormLabelProps = {
   htmlFor: string;
@@ -121,16 +122,16 @@ export function FormFieldArray({
   legendClassName,
   children,
 }: {
-  legend?: string;
+  legend?: React.ReactNode;
   add?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   legendClassName?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className={"p-2 w-full"}>
+    <div className={"flex flex-col gap-6 p-2 w-full"}>
       {legend && (
         <p
-          className={`mb-2 font-bold text-2xl text-gray-500 ${legendClassName}`}
+          className={`flex items-center gap-2 mb-2 font-bold text-2xl text-gray-500 ${legendClassName}`}
         >
           {legend}
         </p>
@@ -140,6 +141,7 @@ export function FormFieldArray({
         {add && (
           <div className={"flex-1 min-w-full"}>
             <Button type="button" onClick={add}>
+              <Icon icon={"plus"} className={"w-6"} />
               Add
             </Button>
           </div>
@@ -169,6 +171,7 @@ export function FormField({
         onClick={remove}
         disabled={!remove}
       >
+        <Icon icon={"minus"} className={"w-6"} />
         Remove
       </Button>
     </div>

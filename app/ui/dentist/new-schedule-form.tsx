@@ -14,6 +14,7 @@ import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/app/components/Button";
 import { newSchedule } from "@/app/actions/schedule";
+import Icon from "@/app/components/Icon";
 
 export default function NewScheduleForm({ clinics }: { clinics: Clinic[] }) {
   const [message, setMessage] = useState<string>();
@@ -74,23 +75,39 @@ export default function NewScheduleForm({ clinics }: { clinics: Clinic[] }) {
       )}
 
       <div className={"flex-1 min-w-full sm:max-w-80"}>
-        <FormSelect
-          id={"clinicId"}
-          label={"Clinic"}
-          name={"clinicId"}
-          options={clinics.map((clinic) => ({
-            value: clinic._id,
-            display: clinic.name,
-          }))}
-          register={register}
-        />
+        <FormFieldArray
+          legend={
+            <>
+              <Icon icon={["fas", "clinic-medical"]} className={"w-6"} />
+              Clinic
+            </>
+          }
+        >
+          <FormSelect
+            id={"clinicId"}
+            label={"Name"}
+            name={"clinicId"}
+            options={clinics.map((clinic) => ({
+              value: clinic._id,
+              display: clinic.name,
+            }))}
+            register={register}
+          />
+        </FormFieldArray>
         {errors.clinicId && (
           <FormText status={"error"}>{errors.clinicId.message}</FormText>
         )}
       </div>
 
       <div className={"flex-1 min-w-full sm:max-w-80"}>
-        <FormFieldArray legend={"Days"}>
+        <FormFieldArray
+          legend={
+            <>
+              <Icon icon={["fas", "calendar-alt"]} className={"w-6"} />
+              Days
+            </>
+          }
+        >
           <FormCheckbox
             id={"monday"}
             label={"Monday"}
@@ -141,7 +158,12 @@ export default function NewScheduleForm({ clinics }: { clinics: Clinic[] }) {
 
       <div className={"flex-1 min-w-full sm:max-w-80"}>
         <FormFieldArray
-          legend={"Hours"}
+          legend={
+            <>
+              <Icon icon={["fas", "clock"]} className={"w-6"} />
+              Hours
+            </>
+          }
           add={(e) => {
             e.preventDefault();
             hoursAppend({ start: "", end: "" });

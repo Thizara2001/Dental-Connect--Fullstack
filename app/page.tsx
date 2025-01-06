@@ -1,31 +1,31 @@
 import Link from "next/link";
 import Image from "next/image";
+import Icon from "@/app/components/Icon";
 
 export default function Home() {
   return (
     <>
-      <div className="flex flex-col justify-center items-center h-full w-full">
+      <div className="flex flex-col justify-center items-center h-full w-full text-center">
         {/* Hero Section */}
-        <div className="text-center py-10">
-          <h1 className="text-[3em] sm:text-[6em] font-bold bg-gradient-to-r from-green-500 to-blue-700 bg-clip-text text-transparent">
-            Welcome to Dental Connect
-          </h1>
-          <p className="text-2xl text-gray-500">
-            Your one-stop solution for all your dental needs
-          </p>
-          <Link
-            href={"#why-choose-us"}
-            className="m-4 text-xl text-gray-500/50"
-          >
-            ↓ Scroll down ↓
-          </Link>
-        </div>
+        <h1 className="text-[3em] sm:text-[6em] font-bold bg-gradient-to-r from-green-500 to-blue-700 bg-clip-text text-transparent">
+          Welcome to Dental Connect
+        </h1>
+        <p className="text-2xl text-gray-500">
+          Your one-stop solution for all your dental needs
+        </p>
+        <Link
+          href={"#why-choose-us"}
+          className="flex items-center gap-1 m-4 text-xl text-gray-500/50"
+        >
+          <Icon icon={["fas", "arrow-down"]} size={"xs"} className={"w-4"} />
+          Scroll down
+        </Link>
       </div>
 
       <div className="flex flex-col items-center gap-24 w-full">
         {/* Why Choose Us Section */}
         <section
-          className="flex flex-col items-center gap-5 w-4/5"
+          className="flex flex-col items-center gap-16 w-4/5"
           id={"why-choose-us"}
         >
           <Image
@@ -40,22 +40,43 @@ export default function Home() {
           />
           <h2 className="text-4xl font-bold text-blue-700">Why Choose Us</h2>
           <div className="flex flex-col md:flex-row justify-around items-start">
-            <div className="flex-1 p-4">
-              <h3 className="text-2xl font-semibold">Reliability</h3>
+            <div className="flex flex-col gap-4 flex-1 p-4">
+              <div className={"flex items-center gap-4"}>
+                <Icon
+                  icon={["fas", "shield-alt"]}
+                  size={"2x"}
+                  className={"w-8 text-blue-700"}
+                />
+                <h3 className="text-2xl font-semibold">Reliability</h3>
+              </div>
               <p className="text-gray-600">
                 Trust us to provide top-notch dental care backed by years of
                 expertise.
               </p>
             </div>
-            <div className="flex-1 p-4">
-              <h3 className="text-2xl font-semibold">Accessibility</h3>
+            <div className="flex flex-col gap-4 flex-1 p-4">
+              <div className={"flex items-center gap-4"}>
+                <Icon
+                  icon={["fas", "user-friends"]}
+                  size={"2x"}
+                  className={"w-8 text-blue-700"}
+                />
+                <h3 className="text-2xl font-semibold">Accessibility</h3>
+              </div>
               <p className="text-gray-600">
                 Seamless access to services, appointments, and consultations
                 from anywhere.
               </p>
             </div>
-            <div className="flex-1 p-4">
-              <h3 className="text-2xl font-semibold">Easy to Use</h3>
+            <div className="flex flex-col gap-4 flex-1 p-4">
+              <div className={"flex items-center gap-4"}>
+                <Icon
+                  icon={["fas", "smile"]}
+                  size={"2x"}
+                  className={"w-8 text-blue-700"}
+                />
+                <h3 className="text-2xl font-semibold">Easy to Use</h3>
+              </div>
               <p className="text-gray-600">
                 Our platform is designed to be user-friendly, so you can focus
                 on what matters most—your smile!
@@ -65,7 +86,7 @@ export default function Home() {
         </section>
 
         {/* Our Dental Services Section */}
-        <section className="flex flex-col items-center gap-5 w-4/5">
+        <section className="flex flex-col items-center gap-16 w-4/5">
           <Image
             src={"/images/clinic.jpg"}
             alt={"Clinic"}

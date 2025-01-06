@@ -3,6 +3,7 @@
 import { ScheduleInfo } from "@/app/lib/definitions";
 import { Button } from "@/app/components/Button";
 import { deleteSchedule } from "@/app/actions/schedule";
+import Icon from "@/app/components/Icon";
 
 export default function ScheduleCard({ schedule }: { schedule: ScheduleInfo }) {
   return (
@@ -13,9 +14,10 @@ export default function ScheduleCard({ schedule }: { schedule: ScheduleInfo }) {
       <p className={"text-l font-semibold"}>{schedule.clinic.name}</p>
       <div
         className={
-          "flex flex-wrap gap-2 mt-2 pt-2 border-t border-solid border-gray-500/50"
+          "flex flex-wrap items-center gap-2 mt-2 pt-2 border-t border-solid border-gray-500/50"
         }
       >
+        <Icon icon={"calendar"} className={"w-5"} />
         {Object.entries(schedule.days)
           .filter(([, available]) => available)
           .map(([day]) => (
@@ -26,9 +28,10 @@ export default function ScheduleCard({ schedule }: { schedule: ScheduleInfo }) {
       </div>
       <div
         className={
-          "flex flex-wrap gap-2 mt-2 pt-2 border-t border-solid border-gray-500/50"
+          "flex flex-wrap items-center gap-2 mt-2 pt-2 border-t border-solid border-gray-500/50"
         }
       >
+        <Icon icon={"clock"} className={"w-5"} />
         {schedule.hours.map((hour) => (
           <p
             key={hour.start}

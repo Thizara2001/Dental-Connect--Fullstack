@@ -18,7 +18,7 @@ export function Button({ purpose, children, ...props }: ButtonProps) {
   };
   return (
     <button
-      className={`px-4 py-2 text-sm font-medium text-white rounded-lg disabled:bg-gray-500 disabled:cursor-not-allowed focus:ring-2 focus:ring-offset-2 focus:outline-0 ${colors[purpose]}`}
+      className={`flex items-center gap-1 px-4 py-2 text-sm font-medium text-white rounded-lg disabled:bg-gray-500 disabled:cursor-not-allowed focus:ring-2 focus:ring-offset-2 focus:outline-0 ${colors[purpose]}`}
       {...props}
     >
       {children}

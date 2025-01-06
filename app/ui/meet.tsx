@@ -6,6 +6,7 @@ import { Button } from "@/app/components/Button";
 import React, { useEffect, useState } from "react";
 import useSockets from "@/app/hooks/sockets";
 import { endMeet } from "@/app/actions/meet";
+import Icon from "@/app/components/Icon";
 
 export default function Meet({
   meet,
@@ -33,17 +34,26 @@ export default function Meet({
   return (
     <div className={"flex flex-col gap-4 p-6"}>
       <div className={"flex flex-col gap-2"}>
-        <SectionTitle>Details</SectionTitle>
+        <SectionTitle>
+          <Icon icon={"circle-info"} className={"w-6"} />
+          Details
+        </SectionTitle>
         <div className={"flex flex-wrap gap-6 p-2"}>
-          <div>
-            <SectionSubtitle>Start Time</SectionSubtitle>
+          <div className={"flex flex-col gap-2"}>
+            <SectionSubtitle>
+              <Icon icon={"hourglass-start"} className={"w-4"} />
+              Start Time
+            </SectionSubtitle>
             <p className="flex-1 text-sm text-gray-600">
               {new Date(meet.startTime).toLocaleString()}
             </p>
           </div>
           {(meet.endTime || isDentist) && (
-            <div>
-              <SectionSubtitle>End Time</SectionSubtitle>
+            <div className={"flex flex-col gap-2"}>
+              <SectionSubtitle>
+                <Icon icon={"hourglass-end"} className={"w-4"} />
+                End Time
+              </SectionSubtitle>
               {meet.endTime ? (
                 <p className="text-sm text-gray-600">
                   {new Date(meet.endTime).toLocaleString()}
@@ -61,8 +71,11 @@ export default function Meet({
               )}
             </div>
           )}
-          <div>
-            <SectionSubtitle>Status</SectionSubtitle>
+          <div className={"flex flex-col gap-2"}>
+            <SectionSubtitle>
+              <Icon icon={"signal"} className={"w-4"} />
+              Status
+            </SectionSubtitle>
             <p className="text-sm text-gray-600">{meet.status}</p>
           </div>
         </div>
@@ -92,11 +105,19 @@ export default function Meet({
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h2 className="text-lg font-bold text-foreground">{children}</h2>;
+  return (
+    <h2 className="flex items-center gap-2 text-lg font-bold text-foreground">
+      {children}
+    </h2>
+  );
 }
 
 function SectionSubtitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="text-sm font-semibold text-foreground">{children}</h3>;
+  return (
+    <h3 className="flex items-center gap-1 text-sm font-semibold text-foreground">
+      {children}
+    </h3>
+  );
 }
 
 function NotesEditor({
@@ -121,7 +142,10 @@ function NotesEditor({
 
   return (
     <div className={"flex flex-col gap-2"}>
-      <SectionTitle>Notes</SectionTitle>
+      <SectionTitle>
+        <Icon icon={"note-sticky"} className={"w-6"} />
+        Notes
+      </SectionTitle>
       <FormTextArea
         id={"notes"}
         name={"notes"}
@@ -158,7 +182,10 @@ function NotesViewer({
 
   return (
     <div className={"flex flex-col gap-2"}>
-      <SectionTitle>Notes</SectionTitle>
+      <SectionTitle>
+        <Icon icon={"note-sticky"} className={"w-6"} />
+        Notes
+      </SectionTitle>
       <FormTextArea id={"notes"} name={"notes"} value={notes || ""} disabled />
     </div>
   );
@@ -188,7 +215,10 @@ function PrescriptionEditor({
 
   return (
     <div className={"flex flex-col gap-2"}>
-      <SectionTitle>Prescription</SectionTitle>
+      <SectionTitle>
+        <Icon icon={"clipboard"} className={"w-6"} />
+        Prescription
+      </SectionTitle>
       <FormTextArea
         id={"prescription"}
         name={"prescription"}
@@ -227,7 +257,10 @@ function PrescriptionViewer({
 
   return (
     <div className={"flex flex-col gap-2"}>
-      <SectionTitle>Prescription</SectionTitle>
+      <SectionTitle>
+        <Icon icon={"clipboard"} className={"w-6"} />
+        Prescription
+      </SectionTitle>
       <FormTextArea
         id={"prescription"}
         name={"prescription"}
@@ -271,7 +304,10 @@ function Chat({
 
   return (
     <div className={"flex flex-col gap-2"}>
-      <SectionTitle>Chat</SectionTitle>
+      <SectionTitle>
+        <Icon icon={"message"} className={"w-6"} />
+        Chat
+      </SectionTitle>
       <div className="flex flex-col gap-4 w-full p-2 border border-gray-200 rounded-md">
         <div className="flex flex-col gap-1 w-full p-2">
           {chat.length !== 0 ? (
