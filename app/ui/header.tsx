@@ -24,7 +24,9 @@ export default async function Header() {
         <div className={"w-full sm:w-auto sm:flex-1 overflow-x-auto"}>
           <nav className={"flex flex-row items-center"}>
             <NavLink href={"/"}>Home</NavLink>
-            <NavLink href={""}>Find a Dentist</NavLink>
+            <NavLink href={"/patient/appointments/new"}>
+              Book an Appointment
+            </NavLink>
             <NavLink href={"/about"}>About</NavLink>
             <NavLink href={"/support"}>Support</NavLink>
           </nav>
