@@ -10,7 +10,7 @@ import {
 import getDb from "@/app/lib/db";
 import { comparePassword, hashPassword } from "@/app/lib/crypto";
 import { createSession, deleteSession } from "@/app/lib/session";
-import { profileRedirect } from "@/app/actions/redirect";
+import { dashboardRedirect } from "@/app/actions/redirect";
 import { redirect } from "next/navigation";
 
 export async function signup(
@@ -54,7 +54,7 @@ export async function signup(
 
   await createSession(result.insertedId.toString(), role);
 
-  await profileRedirect();
+  await dashboardRedirect();
 }
 
 export async function login(
@@ -95,7 +95,7 @@ export async function login(
 
   await createSession(user._id.toString(), user.role);
 
-  await profileRedirect();
+  await dashboardRedirect();
 }
 
 export async function logout() {

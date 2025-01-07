@@ -10,13 +10,13 @@ import {
   NewSchedule,
 } from "@/app/lib/definitions";
 import { getSession } from "@/app/lib/dal";
-import { profileRedirect } from "@/app/actions/redirect";
+import { dashboardRedirect } from "@/app/actions/redirect";
 
 export async function newSchedule(data: NewSchedule) {
   const { isAuth, userId, role } = await getSession();
 
   if (!isAuth || role !== "dentist") {
-    await profileRedirect();
+    await dashboardRedirect();
   }
   const db = await getDb();
   const schedules = db.collection<DbSchedule>("schedules");
