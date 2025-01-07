@@ -9,10 +9,12 @@ import {
   Clinic,
   DbAdmin,
   DbAppointment,
+  DbClinic,
   DbDentist,
   DbMeet,
   DbPatient,
   DbSchedule,
+  DbUser,
   DentistProfile,
   MeetInfo,
   PatientProfile,
@@ -172,6 +174,30 @@ export async function getAdmin(): Promise<AdminProfile> {
   );
 }
 
+export async function getUserCounts(): Promise<{
+  patients: number;
+  dentists: number;
+  admins: number;
+}> {
+  const { isAuth, role } = await getSession();
+  if (!isAuth || role !== "admin") {
+    redirect("/login");
+  }
+  const db = await getDb();
+  const users = db.collection<DbUser>("users");
+  return {
+    patients: await users.countDocuments({
+      role: "patient",
+    }),
+    dentists: await users.countDocuments({
+      role: "dentist",
+    }),
+    admins: await users.countDocuments({
+      role: "admin",
+    }),
+  };
+}
+
 export async function getSchedules(
   dentistId?: string,
 ): Promise<Array<ScheduleInfo>> {
@@ -328,6 +354,18 @@ export async function getClinics(dentistId?: string) {
   }
 
   return results.clinics;
+}
+
+export async function getClinicsCount(): Promise<number> {
+  const { isAuth, role } = await getSession();
+  if (!isAuth) {
+    redirect("/login");
+  } else if (role !== "admin") {
+    throw new Error("Unauthorized");
+  }
+  const db = await getDb();
+  const clinics = db.collection<DbClinic>("clinics");
+  return await clinics.countDocuments();
 }
 
 export async function getAppointments(): Promise<Array<AppointmentInfo>> {
@@ -638,4 +676,31 @@ export async function getMeet(id: string): Promise<MeetInfo> {
   }
 
   return meetInfo;
+}
+
+export async function getMeetCounts(): Promise<{
+  pending: number;
+  ongoing: number;
+  ended: number;
+}> {
+  const { role } = await getSession();
+  if (role !== "admin") {
+    throw new Error("Unauthorized");
+  }
+  const db = await getDb();
+  const meets = db.collection<DbMeet>("meets");
+
+  const pending = await meets.countDocuments({
+    status: "pending",
+  });
+
+  const ongoing = await meets.countDocuments({
+    status: "ongoing",
+  });
+
+  const ended = await meets.countDocuments({
+    status: "ended",
+  });
+
+  return { pending, ongoing, ended };
 }
