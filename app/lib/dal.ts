@@ -484,6 +484,68 @@ export async function getAppointment(
     .next();
 }
 
+export async function getAppointmentCounts(): Promise<{
+  completed: number;
+  ongoing: number;
+  scheduled: number;
+}> {
+  const { isAuth, userId, role } = await getSession();
+  let matchClause = {};
+  if (!isAuth) {
+    redirect("/login");
+  } else if (role === "patient") {
+    matchClause = { userId: new ObjectId(userId) };
+  } else if (role === "dentist") {
+    const db = await getDb();
+    const dentist = await db
+      .collection("dentists")
+      .findOne({ userId: new ObjectId(userId) });
+    if (!dentist) {
+      throw new Error("Dentist not found");
+    }
+    matchClause = { dentistId: dentist._id };
+  } else {
+    throw new Error("Unauthorized");
+  }
+  const db = await getDb();
+  const appointments = db.collection<DbAppointment>("appointments");
+
+  const now = new Date();
+  const today = now.toISOString().split("T")[0];
+  const currentTime = now.toISOString().split("T")[1].slice(0, 5);
+
+  const completed = await appointments.countDocuments({
+    ...matchClause,
+    $or: [
+      { date: { $lt: today } },
+      {
+        date: today,
+        startTime: { $lt: currentTime },
+      },
+    ],
+  });
+
+  const ongoing = await appointments.countDocuments({
+    ...matchClause,
+    date: today,
+    startTime: { $lt: currentTime },
+    endTime: { $gt: currentTime },
+  });
+
+  const scheduled = await appointments.countDocuments({
+    ...matchClause,
+    $or: [
+      { date: { $gt: today } },
+      {
+        date: today,
+        startTime: { $gt: currentTime },
+      },
+    ],
+  });
+
+  return { completed, ongoing, scheduled };
+}
+
 export async function getMeet(id: string): Promise<MeetInfo> {
   const { userId, role } = await getSession();
   if (role !== "patient" && role !== "dentist") {
