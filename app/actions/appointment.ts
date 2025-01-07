@@ -53,3 +53,16 @@ export async function reviewAppointment(review: ReviewAppointment) {
 
   return { message: "Failed to review appointment" };
 }
+
+export async function cancelAppointment(_id: string) {
+  const db = await getDb();
+  const appointments = db.collection<DbAppointment>("appointments");
+
+  const result = await appointments.deleteOne({ _id: new ObjectId(_id) });
+
+  if (result.deletedCount) {
+    return { message: "Appointment cancelled successfully" };
+  }
+
+  return { message: "Failed to cancel appointment" };
+}
