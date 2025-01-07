@@ -127,6 +127,23 @@ export async function getDentist(): Promise<DentistProfile> {
   );
 }
 
+export async function getDentistId(): Promise<string> {
+  const { isAuth, userId, role } = await getSession();
+  if (!isAuth || role !== "dentist") {
+    redirect("/login");
+  }
+  const db = await getDb();
+  const dentists = db.collection<DbDentist>("dentists");
+  const result = await dentists.findOne(
+    { userId: new ObjectId(userId) },
+    { projection: { _id: 1 } },
+  );
+  if (!result) {
+    throw new Error("Dentist not found");
+  }
+  return result._id.toString();
+}
+
 export async function getAdmin(): Promise<AdminProfile> {
   const { isAuth, userId, role } = await getSession();
   if (!isAuth || role !== "admin") {
@@ -241,6 +258,28 @@ export async function getSchedule(id: string): Promise<ScheduleInfo | null> {
       },
     ])
     .next();
+}
+
+export async function getScheduleCounts(): Promise<{
+  schedules: number;
+  clinics: number;
+}> {
+  const { isAuth, userId, role } = await getSession();
+  if (!isAuth) {
+    redirect("/login");
+  } else if (role !== "dentist") {
+    throw new Error("Unauthorized");
+  }
+  const db = await getDb();
+  const schedules = db.collection<DbSchedule>("schedules");
+  const schedulesCount = await schedules.countDocuments({
+    dentistId: new ObjectId(userId),
+  });
+  // count distinct clinics
+  const clinicIds = await schedules.distinct("clinicId", {
+    dentistId: new ObjectId(userId),
+  });
+  return { schedules: schedulesCount, clinics: clinicIds.length };
 }
 
 export async function getClinics(dentistId?: string) {
