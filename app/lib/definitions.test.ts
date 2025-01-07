@@ -136,7 +136,8 @@ describe("AppointmentSchema", () => {
     dentistId: "d123",
     clinicId: "c123",
     date: "3000-01-01",
-    time: "14:30",
+    startTime: "14:30",
+    endTime: "15:30",
     payment: { cash: true, card: false, insurance: false },
   };
 
