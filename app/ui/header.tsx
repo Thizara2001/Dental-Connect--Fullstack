@@ -26,7 +26,7 @@ export default async function Header() {
             <NavLink href={"/"}>Home</NavLink>
             <NavLink href={""}>Find a Dentist</NavLink>
             <NavLink href={"/about"}>About</NavLink>
-            <NavLink href={""}>Contact</NavLink>
+            <NavLink href={"/support"}>Support</NavLink>
           </nav>
         </div>
         <div className={"flex flex-row items-center gap-2"}>
