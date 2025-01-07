@@ -2,7 +2,13 @@
 
 import { ObjectId } from "bson";
 import getDb from "@/app/lib/db";
-import { DbSchedule, EditSchedule, NewSchedule } from "@/app/lib/definitions";
+import {
+  DbAppointment,
+  DbDentist,
+  DbSchedule,
+  EditSchedule,
+  NewSchedule,
+} from "@/app/lib/definitions";
 import { getSession } from "@/app/lib/dal";
 import { profileRedirect } from "@/app/actions/redirect";
 
@@ -57,4 +63,89 @@ export async function deleteSchedule(id: string): Promise<void> {
   const schedules = db.collection<DbSchedule>("schedules");
 
   await schedules.deleteOne({ _id: new ObjectId(id) });
+}
+
+export async function getOpenSlots(dentistId: string, clinicId: string) {
+  const db = await getDb();
+  const schedules = db.collection<DbSchedule>("schedules");
+  const appointments = db.collection<DbAppointment>("appointments");
+
+  const dentist = await db
+    .collection<DbDentist>("dentists")
+    .findOne({ _id: new ObjectId(dentistId) });
+
+  if (!dentist) {
+    throw new Error("Dentist not found");
+  }
+
+  const userId = dentist.userId.toString();
+
+  const schedule = await schedules.findOne({
+    dentistId: new ObjectId(userId),
+    clinicId: new ObjectId(clinicId),
+  });
+  if (!schedule) throw new Error("Schedule not found");
+
+  const today = new Date();
+  const todayString = today.toISOString().split("T")[0];
+  const bookedAppointments = await appointments
+    .find({
+      dentistId: new ObjectId(dentistId),
+      date: { $gte: todayString },
+    })
+    .project<{ date: string; startTime: string; endTime: string }>({
+      date: 1,
+      startTime: 1,
+      endTime: 1,
+    })
+    .toArray();
+
+  const openSlots = computeOpenSlots(schedule, bookedAppointments, todayString);
+
+  return openSlots.slice(-10);
+}
+
+function computeOpenSlots(
+  schedule: DbSchedule,
+  appointments: { date: string; startTime: string; endTime: string }[],
+  todayString: string,
+) {
+  const openSlots: { date: string; startTime: string; endTime: string }[] = [];
+
+  const today = new Date(todayString);
+
+  Object.values(schedule.days).forEach((day, dayIndex) => {
+    if (!day) return;
+    const startDate = new Date(today);
+    startDate.setDate(today.getDate() + ((dayIndex - today.getDay() + 7) % 7));
+
+    schedule.hours.forEach((hour: { start: string; end: string }) => {
+      const dateString = startDate.toISOString().split("T")[0];
+      const startTime = hour.start;
+      const endTime = hour.end;
+
+      const isAvailable = !appointments.some((a) => {
+        const aptStart = `${a.date} ${a.startTime}`;
+        const aptEnd = `${a.date} ${a.endTime}`;
+        const slotStart = `${dateString} ${startTime}`;
+        const slotEnd = `${dateString} ${endTime}`;
+
+        return (
+          (slotStart >= aptStart && slotStart < aptEnd) ||
+          (slotEnd > aptStart && slotEnd <= aptEnd) ||
+          (slotStart <= aptStart && slotEnd >= aptEnd)
+        );
+      });
+
+      if (isAvailable) {
+        openSlots.push({ date: dateString, startTime, endTime });
+      }
+    });
+  });
+
+  return openSlots.sort(
+    (a, b) =>
+      new Date(`${a.date}T${a.startTime}`).getTime() -
+      new Date(`${b.date}T${b.startTime}`).getTime(),
+  );
 }

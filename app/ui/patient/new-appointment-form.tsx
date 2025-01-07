@@ -7,7 +7,6 @@ import { NewAppointment, NewAppointmentSchema } from "@/app/lib/definitions";
 import {
   FormCheckbox,
   FormFieldArray,
-  FormInput,
   FormText,
   FormTextArea,
 } from "@/app/components/form";
@@ -19,6 +18,7 @@ import {
   useAppointmentContext,
 } from "@/app/contexts/Appointment";
 import FormClinicSelector from "@/app/ui/patient/form-clinic-selector";
+import FormTimeSlotSelector from "@/app/ui/patient/form-time-slot-selector";
 
 export default function NewAppointmentForm() {
   const [message, setMessage] = useState<string>();
@@ -27,7 +27,8 @@ export default function NewAppointmentForm() {
     dentistId: "",
     clinicId: "",
     date: "",
-    time: "",
+    startTime: "",
+    endTime: "",
     reason: "",
     payment: {
       cash: false,
@@ -40,6 +41,7 @@ export default function NewAppointmentForm() {
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors, isSubmitting, isDirty },
   } = useForm({
     resolver: zodResolver(NewAppointmentSchema),
@@ -88,27 +90,24 @@ export default function NewAppointmentForm() {
 
         <FormFieldArray>
           <div className={"flex flex-col gap-2 flex-1"}>
-            <FormInput
-              id={"date"}
-              label={"Date"}
-              name={"date"}
-              type={"date"}
+            <FormTimeSlotSelector
+              dateId={"date"}
+              dateName={"date"}
+              startTimeId={"startTime"}
+              startTimeName={"startTime"}
+              endTimeId={"endTime"}
+              endTimeName={"endTime"}
               register={register}
+              setValue={setValue}
             />
             {errors.date && (
               <FormText status={"error"}>{errors.date.message}</FormText>
             )}
-          </div>
-          <div className={"flex flex-col gap-2 flex-1"}>
-            <FormInput
-              id={"time"}
-              label={"Time"}
-              name={"time"}
-              type={"time"}
-              register={register}
-            />
-            {errors.time && (
-              <FormText status={"error"}>{errors.time.message}</FormText>
+            {errors.startTime && (
+              <FormText status={"error"}>{errors.startTime.message}</FormText>
+            )}
+            {errors.endTime && (
+              <FormText status={"error"}>{errors.endTime.message}</FormText>
             )}
           </div>
         </FormFieldArray>
@@ -174,7 +173,7 @@ function ResetButton({
   reset,
   ...props
 }: { reset: () => void } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  const { reset: resetAll } = useAppointmentContext();
+  const { resetAll: resetAll } = useAppointmentContext();
 
   function onReset() {
     reset();

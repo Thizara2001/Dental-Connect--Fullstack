@@ -88,7 +88,7 @@ export function FormSelect({
         {...register(name)}
       >
         {options.map((option) => (
-          <option key={option.value} value={option.value}>
+          <option key={option.value + option.display} value={option.value}>
             {option.display}
           </option>
         ))}

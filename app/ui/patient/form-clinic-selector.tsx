@@ -1,6 +1,7 @@
 import { useAppointmentContext } from "@/app/contexts/Appointment";
 import { FormSelect } from "@/app/components/form";
 import React from "react";
+import { getOpenSlots } from "@/app/actions/schedule";
 
 type FormClinicSelectorProps = {
   id: string;
@@ -15,7 +16,8 @@ export default function FormClinicSelector({
   register,
   ...props
 }: FormClinicSelectorProps) {
-  const { dentist, setClinic } = useAppointmentContext();
+  const { dentist, setClinic, setOpenSlots, setTimeSlot } =
+    useAppointmentContext();
 
   return (
     <FormSelect
@@ -24,18 +26,31 @@ export default function FormClinicSelector({
       name={name}
       {...props}
       options={
-        dentist?.clinics.map((clinic) => ({
-          value: clinic._id,
-          display: clinic.name,
-        })) || []
+        dentist?.clinics
+          ? [
+              { value: "", display: "" },
+              ...dentist?.clinics.map((clinic) => ({
+                value: clinic._id,
+                display: clinic.name,
+              })),
+            ]
+          : []
       }
-      onInput={(e) =>
+      onInput={async (e) => {
+        const clinicId = e.currentTarget.value;
         setClinic(
-          dentist?.clinics.find(
-            (clinic) => clinic._id === e.currentTarget.value,
-          ) || null,
-        )
-      }
+          dentist?.clinics.find((clinic) => clinic._id === clinicId) || null,
+        );
+        let openSlots: { date: string; startTime: string; endTime: string }[];
+        if (!dentist || !clinicId) {
+          openSlots = [];
+        } else {
+          openSlots = await getOpenSlots(dentist._id, clinicId);
+        }
+        setOpenSlots(openSlots);
+        setTimeSlot(null);
+        console.log(openSlots);
+      }}
       register={register}
       disabled={!dentist}
     />

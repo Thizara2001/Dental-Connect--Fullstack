@@ -23,7 +23,7 @@ export function FormDentistSelector({
   reset,
   ...props
 }: FormDentistSelectorProps) {
-  const { setDentist, reset: resetAll } = useAppointmentContext();
+  const { setDentist, resetAll } = useAppointmentContext();
 
   const [searchList, setSearchList] = React.useState<DentistInfo[]>([]);
   const [query, setQuery] = React.useState("");

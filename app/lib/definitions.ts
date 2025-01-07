@@ -373,9 +373,15 @@ export const AppointmentSchema = z.object({
     .refine((date) => new Date(date) >= new Date(), {
       message: "Date must be in the future.",
     }),
-  time: z
+  startTime: z
     .string()
-    .nonempty({ message: "Time is required." })
+    .nonempty({ message: "Start time is required." })
+    .regex(/^([01]\d|2[0-3]):([0-5]\d)$/, {
+      message: "Time must be a valid time.",
+    }),
+  endTime: z
+    .string()
+    .nonempty({ message: "End time is required." })
     .regex(/^([01]\d|2[0-3]):([0-5]\d)$/, {
       message: "Time must be a valid time.",
     }),
