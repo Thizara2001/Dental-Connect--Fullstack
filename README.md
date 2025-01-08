@@ -16,15 +16,12 @@ database integration, and a modern, scalable architecture.
 - **Appointments**:
   - Book and cancel appointments.
   - View treatment history.
-- **Payments**:
-  - Self-pay.
-  - Insurance-based payments.
 - **Feedback**:
   - Rate and review dentists.
 
 #### **Dentists**
 
-- **Register**: Submit qualifications for verification.
+- **Register**: Submit specialities and available clinics.
 - **Appointments**:
   - Manage availability:
     - Set recurring time slots.
@@ -32,31 +29,14 @@ database integration, and a modern, scalable architecture.
   - List and start live appointments.
   - Add treatment notes during live sessions.
 - **Feedback Management**: View patient ratings and feedback.
-- **Recommendations**: Suggest appointments for patients or recommend other dentists.
 
 #### **Admin**
 
+- **Profile Management**:
+  - Update personal details.
 - **Report Generation**:
-  - Stability and performance reports.
   - Usage analytics.
-- **Configuration**: Customize platform settings.
-
-### **Notifications**
-
-#### **Patients**
-
-- Upcoming appointment reminders.
-- Notifications for recommended appointments.
-
-#### **Dentists**
-
-- Alerts for upcoming appointments.
-- Cancellation notifications.
-- New feedback updates.
-
-#### **Admin**
-
-- Daily usage statistics.
+  - Platform statistics.
 
 ---
 
@@ -79,6 +59,7 @@ project-root/
 │   ├── patient/                  # Patient-related pages
 │   ├── dentist/                  # Dentist-related pages
 │   ├── admin/                    # Admin-related pages
+│   ├── meet/                     # Live appointment pages
 │   ├── hooks/                    # Custom hooks
 │   ├── context/                  # React Context for global state
 │   ├── components/               # Reusable components
@@ -88,6 +69,8 @@ project-root/
 │   ├── fonts/                    # Custom fonts
 │   └── globals.css               # Global styles
 ├── public/                       # Static assets
+├── server/                       # Server initialization code
+│   └── index.ts                  # Server entry point
 ├── tests/                        # Unit and integration tests
 ├── .env.local                    # Environment variables
 ├── .eslintrc.json                # ESLint configuration
@@ -97,6 +80,8 @@ project-root/
 ├── postcss.config.js             # PostCSS configuration
 ├── README.md                     # Documentation
 ├── tailwind.config.js            # Tailwind CSS configuration
+├── Dockerfile                    # Docker configuration
+├── vitest.config.js              # Vitest configuration
 └── tsconfig.json                 # TypeScript configuration
 ```
 
@@ -117,24 +102,48 @@ project-root/
    npm install
    ```
 
-3. **Environment Variables**:  
-   Create a `.env.local` file in the root directory with variables that appear in `app/lib/config.ts`.
+## 🚀 Running the App in Development Mode
 
-   ```plaintext
-    MONGODB_URI=<your-mongodb-uri>
-    JWT_SECRET=<your-jwt-secret>
-    ...
-   ```
-
-4. **Run the Development Server**:
+1. **Start the containers**:
 
    ```bash
-   npm run dev
+   ./up.sh
    ```
 
-5. **Access the App**:  
+2. **Access the App**:
    Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+3. **Stop the containers**:
+
+   ```bash
+   ./down.sh
+   ```
+
+## 🏭 Building and Running the App in Production Mode
+
+1. **Build the docker image**:
+
+   ```bash
+   docker build -t dental-connect .
+   ```
+
+2. **Run the docker container**:
+
+   ```bash
+    docker run -p 3000:3000 dental-connect
+   ```
+
+   > **Note**: Make sure to define the required environment variables or pass them as arguments.
+   > Refer to the `config.ts` file for the list of environment variables.
+   >
+   > **Example**:
+   >
+   > ```bash
+   > docker run -p 3000:3000 -e MONGO_URI=<mongo-uri> -e JWT_SECRET=<jwt-secret> dental-connect
+   > ```
 
 ---
 
 ## 📜 License
+
+This project is proprietary and not licensed for public use.
