@@ -1,0 +1,37 @@
+services:
+  nextjs:
+    image: node:18
+    container_name: next_server
+    working_dir: /app
+    volumes:
+      - .:/app
+      - /app/node_modules
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - JWT_SECRET=129a0640fe2e86d53c6bf334693d33982113ba3706c1276b1a758aca1d4f12d6
+      - MONGO_URI=mongodb://root:root@mongo:27017
+      - MONGO_DB=next_db
+      - MEET_SECRET=5e68420d942019ffb1af77649106dbc4f9f04b47924d921724b0fe39308969e4
+    depends_on:
+      - mongo
+    command: >
+      sh -c "npm install && npm run dev"
+
+  mongo:
+    image: mongo:6
+    container_name: mongo
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_DATABASE=next_db
+      - MONGO_INITDB_ROOT_USERNAME=root
+      - MONGO_INITDB_ROOT_PASSWORD=root
+    command: --quiet
+
+volumes:
+  mongo_data:
