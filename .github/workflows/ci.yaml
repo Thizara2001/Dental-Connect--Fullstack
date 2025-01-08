@@ -23,6 +23,11 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          JWT_SECRET: dummy
+          MONGO_URI: dummy
+          MONGO_DB: dummy
+          MEET_SECRET: dummy
 
       - name: Run Tests
         run: npm test
