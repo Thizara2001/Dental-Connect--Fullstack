@@ -3,3 +3,8 @@ node_modules
 .gitignore
 README.md
 DOCS
+.env.*
+.idea
+.github
+.vscode
+.husky
