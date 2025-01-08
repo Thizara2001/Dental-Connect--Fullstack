@@ -1,6 +1,8 @@
 "use server";
 
 import {
+  DbDentist,
+  DbPatient,
   DbUser,
   LoginFormState,
   LoginSchema,
@@ -53,6 +55,43 @@ export async function signup(
   }
 
   await createSession(result.insertedId.toString(), role);
+
+  if (role === "dentist") {
+    const dentists = db.collection<DbDentist>("dentists");
+
+    await dentists.insertOne({
+      userId: result.insertedId,
+      fullName: name,
+      dob: "",
+      address: {
+        line1: "",
+        line2: "",
+        city: "",
+        state: "",
+        country: "",
+      },
+      phoneNumbers: [{ number: "" }],
+      race: "",
+      clinics: [],
+    });
+  } else if (role === "patient") {
+    const patients = db.collection<DbPatient>("patients");
+
+    await patients.insertOne({
+      userId: result.insertedId,
+      fullName: name,
+      dob: "",
+      address: {
+        line1: "",
+        line2: "",
+        city: "",
+        state: "",
+        country: "",
+      },
+      phoneNumbers: [{ number: "" }],
+      race: "",
+    });
+  }
 
   await dashboardRedirect();
 }
