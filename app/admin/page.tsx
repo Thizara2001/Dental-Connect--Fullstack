@@ -1,5 +1,6 @@
 import {
   getAdmin,
+  getAppointmentCounts,
   getClinicsCount,
   getMeetCounts,
   getUserCounts,
@@ -11,6 +12,7 @@ import Image from "next/image";
 export default async function Admin() {
   const admin = await getAdmin();
   const userCounts = await getUserCounts();
+  const appointmentCounts = await getAppointmentCounts();
   const clinicCounts = await getClinicsCount();
   const meetCounts = await getMeetCounts();
 
@@ -69,6 +71,67 @@ export default async function Admin() {
               </div>
               <p className="text-[2.5em] sm:text-[3.5em] font-bold">
                 {userCounts.admins}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      {/*Appointments Section*/}
+      <section className="flex items-center gap-8 my-16 p-8 w-full text-background bg-foreground rounded-xl">
+        <div className="flex flex-col items-start gap-8">
+          <h2 className="flex items-center gap-2 text-4xl font-bold text-blue-700">
+            Appointments
+          </h2>
+          <div className="flex flex-col md:flex-row justify-around items-start gap-8">
+            <div className="flex flex-col gap-4 flex-1 max-w-max">
+              <div className={"flex items-center gap-4"}>
+                <Icon
+                  icon={["fas", "calendar-check"]}
+                  size={"2x"}
+                  className={"w-8 h-8 text-blue-700"}
+                />
+                <h3 className="text-2xl font-semibold">Ongoing</h3>
+              </div>
+              <p className="text-gray-600">
+                There are{" "}
+                <span className={"text-red-700 font-bold"}>
+                  {appointmentCounts.ongoing}
+                </span>{" "}
+                ongoing appointments.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4 flex-1 max-w-max">
+              <div className={"flex items-center gap-4"}>
+                <Icon
+                  icon={["fas", "clock"]}
+                  size={"2x"}
+                  className={"w-8 h-8 text-blue-700"}
+                />
+                <h3 className="text-2xl font-semibold">Scheduled</h3>
+              </div>
+              <p className="text-gray-600">
+                There are{" "}
+                <span className={"text-blue-700 font-bold"}>
+                  {appointmentCounts.scheduled}
+                </span>{" "}
+                appointments scheduled.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4 flex-1 max-w-max">
+              <div className={"flex items-center gap-4"}>
+                <Icon
+                  icon={["fas", "calendar-alt"]}
+                  size={"2x"}
+                  className={"w-8 h-8 text-blue-700"}
+                />
+                <h3 className="text-2xl font-semibold">Completed</h3>
+              </div>
+              <p className="text-gray-600">
+                There are{" "}
+                <span className={"text-green-700 font-bold"}>
+                  {appointmentCounts.completed}
+                </span>{" "}
+                completed appointments.
               </p>
             </div>
           </div>

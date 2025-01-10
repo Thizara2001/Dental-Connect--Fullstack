@@ -581,6 +581,8 @@ export async function getAppointmentCounts(): Promise<{
       throw new Error("Dentist not found");
     }
     matchClause = { dentistId: dentist._id };
+  } else if (role === "admin") {
+    matchClause = {};
   } else {
     throw new Error("Unauthorized");
   }
