@@ -75,7 +75,9 @@ export async function gotoMeet(data: GotoMeet) {
     const meet = await db.collection<DbMeet>("meets").insertOne({
       patientId: appointment.userId,
       dentistId: appointment.dentistId,
-      startTime: new Date().valueOf(),
+      startTime: new Date(
+        new Date().toLocaleString("en-US", { timeZone: "Asia/Colombo" }),
+      ).valueOf(),
       appointmentId: new ObjectId(appointmentId),
       status: "ongoing",
     });
@@ -119,6 +121,13 @@ export async function endMeet(data: { meetId: string }) {
 
   await meets.updateOne(
     { _id: new ObjectId(data.meetId) },
-    { $set: { endTime: new Date().valueOf(), status: "ended" } },
+    {
+      $set: {
+        endTime: new Date(
+          new Date().toLocaleString("en-US", { timeZone: "Asia/Colombo" }),
+        ).valueOf(),
+        status: "ended",
+      },
+    },
   );
 }

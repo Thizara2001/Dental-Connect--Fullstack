@@ -91,7 +91,9 @@ export async function getOpenSlots(dentistId: string, clinicId: string) {
     return [];
   }
 
-  const today = new Date();
+  const today = new Date(
+    new Date().toLocaleString("en-US", { timeZone: "Asia/Colombo" }),
+  );
   const todayString = today.toISOString().split("T")[0];
   const bookedAppointments = await appointments
     .find({

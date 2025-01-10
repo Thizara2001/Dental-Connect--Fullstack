@@ -7,6 +7,20 @@ import { useState } from "react";
 import { cancelAppointment } from "@/app/actions/appointment";
 import Icon from "@/app/components/Icon";
 
+function toLocalISOString(date: Date) {
+  const pad = (n: number) => n.toString().padStart(2, "0");
+
+  const year = date.getFullYear();
+  const month = pad(date.getMonth() + 1);
+  const day = pad(date.getDate());
+  const hours = pad(date.getHours());
+  const minutes = pad(date.getMinutes());
+  const seconds = pad(date.getSeconds());
+  const milliseconds = date.getMilliseconds().toString().padStart(3, "0");
+
+  return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}.${milliseconds}`;
+}
+
 export default function AppointmentCard({
   appointment,
   role,
@@ -22,15 +36,25 @@ export default function AppointmentCard({
   const isPatient = role === "patient";
 
   const isFutureAppointment =
-    `${appointment.date}T${appointment.startTime}` > new Date().toISOString();
+    `${appointment.date}T${appointment.startTime}` >
+    toLocalISOString(
+      new Date(
+        new Date().toLocaleString("en-US", { timeZone: "Asia/Colombo" }),
+      ),
+    );
   const isPastAppointment =
-    `${appointment.date}T${appointment.endTime}` < new Date().toISOString();
+    `${appointment.date}T${appointment.endTime}` <
+    toLocalISOString(
+      new Date(
+        new Date().toLocaleString("en-US", { timeZone: "Asia/Colombo" }),
+      ),
+    );
   const appointmentNow = !isFutureAppointment && !isPastAppointment;
 
   console.log(`const isFutureAppointment =
-    \`${appointment.date}T${appointment.startTime}\` > ${new Date().toISOString()};\n
+    \`${appointment.date}T${appointment.startTime}\` > ${toLocalISOString(new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Colombo" })))};\n
   const isPastAppointment =
-    \`${appointment.date}T${appointment.endTime}\` < ${new Date().toISOString()};`);
+    \`${appointment.date}T${appointment.endTime}\` < ${toLocalISOString(new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Colombo" })))};`);
 
   const isReviewed = appointment.rating || appointment.review;
 

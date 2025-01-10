@@ -589,7 +589,9 @@ export async function getAppointmentCounts(): Promise<{
   const db = await getDb();
   const appointments = db.collection<DbAppointment>("appointments");
 
-  const now = new Date();
+  const now = new Date(
+    new Date().toLocaleString("en-US", { timeZone: "Asia/Colombo" }),
+  );
   const today = now.toISOString().split("T")[0];
   const currentTime = now.toISOString().split("T")[1].slice(0, 5);
 

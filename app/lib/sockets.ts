@@ -49,7 +49,9 @@ const handlers = {
     const chatMessage = {
       sender: role,
       message,
-      timestamp: new Date().valueOf(),
+      timestamp: new Date(
+        new Date().toLocaleString("en-US", { timeZone: "Asia/Colombo" }),
+      ).valueOf(),
     };
     const db = await getDb();
     const meets = db.collection<DbMeet>("meets");

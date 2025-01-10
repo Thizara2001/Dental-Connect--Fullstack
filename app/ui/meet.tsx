@@ -45,7 +45,9 @@ export default function Meet({
               Start Time
             </SectionSubtitle>
             <p className="flex-1 text-sm text-gray-600">
-              {new Date(meet.startTime).toLocaleString()}
+              {new Date(meet.startTime).toLocaleString("en-US", {
+                timeZone: "Asia/Colombo",
+              })}
             </p>
           </div>
           {(meet.endTime || isDentist) && (
@@ -56,7 +58,9 @@ export default function Meet({
               </SectionSubtitle>
               {meet.endTime ? (
                 <p className="text-sm text-gray-600">
-                  {new Date(meet.endTime).toLocaleString()}
+                  {new Date(meet.endTime).toLocaleString("en-US", {
+                    timeZone: "Asia/Colombo",
+                  })}
                 </p>
               ) : (
                 <Button

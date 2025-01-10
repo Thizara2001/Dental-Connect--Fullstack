@@ -366,13 +366,7 @@ export const AppointmentSchema = z.object({
   userId: z.string().nonempty({ message: "User id is required." }),
   dentistId: z.string().nonempty({ message: "Dentist id is required." }),
   clinicId: z.string().nonempty({ message: "Clinic id is required." }),
-  date: z
-    .string()
-    .nonempty({ message: "Date is required." })
-    .date()
-    .refine((date) => new Date(date) >= new Date(), {
-      message: "Date must be in the future.",
-    }),
+  date: z.string().nonempty({ message: "Date is required." }).date(),
   startTime: z
     .string()
     .nonempty({ message: "Start time is required." })
@@ -435,7 +429,18 @@ export const NewAppointmentSchema = AppointmentSchema.omit({
   userId: true,
   rating: true,
   review: true,
-});
+})
+  .refine((appointment) => appointment.startTime < appointment.endTime, {
+    message: "Start time must be before end time.",
+  })
+  .refine(
+    (appointment) =>
+      new Date(`${appointment.date}T${appointment.startTime}`) >
+      new Date(
+        new Date().toLocaleString("en-US", { timeZone: "Asia/Colombo" }),
+      ),
+    { message: "Appointment must be in the future." },
+  );
 
 export type NewAppointment = z.infer<typeof NewAppointmentSchema>;
 
