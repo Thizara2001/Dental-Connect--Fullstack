@@ -17,6 +17,11 @@ vi.mock("@/app/lib/session", () => ({
   verifySession: vi.fn(),
 }));
 
+// Mock the logout function
+vi.mock("@/app/actions/auth", () => ({
+  logout: vi.fn(),
+}));
+
 // Mock Icon component
 vi.mock("@/app/components/Icon", () => ({
   __esModule: true,

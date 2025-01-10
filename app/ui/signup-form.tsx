@@ -4,9 +4,19 @@ import { signup } from "@/app/actions/auth";
 import React, { useActionState } from "react";
 import { FormInput, FormSelect, FormText } from "@/app/components/form";
 import { Button } from "@/app/components/Button";
+import { SignupFormState } from "@/app/lib/definitions";
 
 export default function SignupForm() {
-  const [state, action, pending] = useActionState(signup, undefined);
+  const [state, action, pending] = useActionState(
+    async (_: SignupFormState, formData: FormData) => {
+      const signupFormState = await signup(_, formData);
+      if (signupFormState?.message?.startsWith("/")) {
+        window.location.href = signupFormState.message;
+      }
+      return signupFormState;
+    },
+    undefined,
+  );
 
   return (
     <form

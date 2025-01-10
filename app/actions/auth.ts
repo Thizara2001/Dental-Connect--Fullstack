@@ -12,8 +12,6 @@ import {
 import getDb from "@/app/lib/db";
 import { comparePassword, hashPassword } from "@/app/lib/crypto";
 import { createSession, deleteSession } from "@/app/lib/session";
-import { dashboardRedirect } from "@/app/actions/redirect";
-import { redirect } from "next/navigation";
 
 export async function signup(
   _: SignupFormState,
@@ -93,7 +91,9 @@ export async function signup(
     });
   }
 
-  await dashboardRedirect();
+  return {
+    message: `/${role}`,
+  };
 }
 
 export async function login(
@@ -134,10 +134,11 @@ export async function login(
 
   await createSession(user._id.toString(), user.role);
 
-  await dashboardRedirect();
+  return {
+    message: `/${user.role}`,
+  };
 }
 
 export async function logout() {
   await deleteSession();
-  redirect("/login");
 }

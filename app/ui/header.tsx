@@ -5,6 +5,7 @@ import { HeaderLink } from "@/app/components/HeaderLink";
 import NavLink from "@/app/components/NavLink";
 import Icon from "@/app/components/Icon";
 import Link from "next/link";
+import HeaderLogoutButton from "@/app/components/headerLogoutButton";
 
 export default async function Header() {
   const { isAuth, role } = await verifySession();
@@ -41,10 +42,10 @@ export default async function Header() {
                 <Icon icon={["fas", "user"]} className={"w-5"} />
                 Dashboard
               </HeaderLink>
-              <HeaderLink href={"/logout"}>
+              <HeaderLogoutButton>
                 <Icon icon={["fas", "sign-out"]} className={"w-5"} />
                 Logout
-              </HeaderLink>
+              </HeaderLogoutButton>
             </>
           ) : (
             <>
