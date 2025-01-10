@@ -80,11 +80,16 @@ export async function getOpenSlots(dentistId: string, clinicId: string) {
 
   const userId = dentist.userId.toString();
 
-  const schedule = await schedules.findOne({
-    dentistId: new ObjectId(userId),
-    clinicId: new ObjectId(clinicId),
-  });
-  if (!schedule) throw new Error("Schedule not found");
+  const matchedSchedules = await schedules
+    .find({
+      dentistId: new ObjectId(userId),
+      clinicId: new ObjectId(clinicId),
+    })
+    .toArray();
+
+  if (matchedSchedules.length === 0) {
+    return [];
+  }
 
   const today = new Date();
   const todayString = today.toISOString().split("T")[0];
@@ -100,7 +105,19 @@ export async function getOpenSlots(dentistId: string, clinicId: string) {
     })
     .toArray();
 
-  const openSlots = computeOpenSlots(schedule, bookedAppointments, todayString);
+  let openSlots: { date: string; startTime: string; endTime: string }[] = [];
+  matchedSchedules.forEach((schedule) => {
+    openSlots = [
+      ...openSlots,
+      ...computeOpenSlots(schedule, bookedAppointments, todayString),
+    ];
+  });
+
+  openSlots.sort(
+    (a, b) =>
+      new Date(`${a.date}T${a.startTime}`).getTime() -
+      new Date(`${b.date}T${b.startTime}`).getTime(),
+  );
 
   return openSlots.slice(-10);
 }
@@ -143,9 +160,5 @@ function computeOpenSlots(
     });
   });
 
-  return openSlots.sort(
-    (a, b) =>
-      new Date(`${a.date}T${a.startTime}`).getTime() -
-      new Date(`${b.date}T${b.startTime}`).getTime(),
-  );
+  return openSlots;
 }
