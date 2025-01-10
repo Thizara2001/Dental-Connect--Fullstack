@@ -28,6 +28,7 @@ export default function EditScheduleForm({
   clinics: Clinic[];
 }) {
   const [message, setMessage] = useState<string>();
+  const messageRef = React.useRef<HTMLDivElement>(null);
 
   const {
     register,
@@ -52,10 +53,12 @@ export default function EditScheduleForm({
   async function onSubmit(data: EditSchedule) {
     const result = await editSchedule(data);
     setMessage(result.message);
+    reset(data);
+    messageRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
   }
 
   function onReset() {
-    reset(schedule);
+    reset();
     setMessage(undefined);
   }
 
@@ -64,11 +67,9 @@ export default function EditScheduleForm({
       onSubmit={handleSubmit(onSubmit)}
       className={"flex flex-row flex-wrap gap-4 p-4"}
     >
-      {message && (
-        <div className={"w-full"}>
-          <FormText status={"success"}>{message}</FormText>
-        </div>
-      )}
+      <div className={"w-full"} ref={messageRef}>
+        {message && <FormText status={"success"}>{message}</FormText>}
+      </div>
 
       <div className={"flex-1 min-w-full sm:max-w-80"}>
         <FormFieldArray

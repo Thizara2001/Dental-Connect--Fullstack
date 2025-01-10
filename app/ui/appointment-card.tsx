@@ -112,6 +112,7 @@ export default function AppointmentCard({
               onClick={async () => {
                 try {
                   await cancelAppointment(appointment._id);
+                  window.location.reload();
                 } catch (e) {
                   setError(e as Error);
                 }
@@ -124,7 +125,7 @@ export default function AppointmentCard({
           {((role === "patient" && isPastAppointment) ||
             (role === "dentist" && isReviewed)) && (
             <Button
-              purpose="success"
+              purpose={isReviewed ? "primary" : "success"}
               onClick={async () => {
                 window.location.href = `/patient/appointments/review/${appointment._id}`;
               }}

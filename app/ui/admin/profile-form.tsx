@@ -16,6 +16,7 @@ import Icon from "@/app/components/Icon";
 
 export default function ProfileForm({ admin }: { admin: AdminProfile }) {
   const [message, setMessage] = useState<string>();
+  const messageRef = React.useRef<HTMLDivElement>(null);
 
   const {
     register,
@@ -37,6 +38,8 @@ export default function ProfileForm({ admin }: { admin: AdminProfile }) {
   async function onSubmit(formData: AdminProfile) {
     const result = await updateAdminProfile(formData);
     setMessage(result.message);
+    reset(formData);
+    messageRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
   }
 
   function onReset() {
@@ -48,11 +51,9 @@ export default function ProfileForm({ admin }: { admin: AdminProfile }) {
       onSubmit={handleSubmit(onSubmit)}
       className={"flex flex-row flex-wrap gap-10 p-4"}
     >
-      {message && (
-        <div className={"w-full"}>
-          <FormText status={"success"}>{message}</FormText>
-        </div>
-      )}
+      <div className={"w-full"} ref={messageRef}>
+        {message && <FormText status={"success"}>{message}</FormText>}
+      </div>
 
       <FormFieldArray
         legend={

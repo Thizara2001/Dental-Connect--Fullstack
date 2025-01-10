@@ -16,6 +16,7 @@ import Icon from "@/app/components/Icon";
 
 export default function ProfileForm({ dentist }: { dentist: DentistProfile }) {
   const [message, setMessage] = useState<string>();
+  const messageRef = React.useRef<HTMLDivElement>(null);
 
   const {
     register,
@@ -53,6 +54,8 @@ export default function ProfileForm({ dentist }: { dentist: DentistProfile }) {
   async function onSubmit(formData: DentistProfile) {
     const result = await updateDentistProfile(formData);
     setMessage(result.message);
+    reset(formData);
+    messageRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
   }
 
   function onReset() {
@@ -64,11 +67,9 @@ export default function ProfileForm({ dentist }: { dentist: DentistProfile }) {
       onSubmit={handleSubmit(onSubmit)}
       className={"flex flex-row flex-wrap gap-10 p-4"}
     >
-      {message && (
-        <div className={"w-full"}>
-          <FormText status={"success"}>{message}</FormText>
-        </div>
-      )}
+      <div className={"w-full"} ref={messageRef}>
+        {message && <FormText status={"success"}>{message}</FormText>}
+      </div>
 
       <FormFieldArray
         legend={

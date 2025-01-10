@@ -56,6 +56,7 @@ export default function NewScheduleForm({ clinics }: { clinics: Clinic[] }) {
   async function onSubmit(data: NewSchedule) {
     const result = await newSchedule(data);
     setMessage(result.message);
+    window.location.replace("/dentist/schedules");
   }
 
   function onReset() {
