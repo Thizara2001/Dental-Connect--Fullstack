@@ -29,7 +29,7 @@ describe("AppointmentCard Component", () => {
 
   const appointment = {
     _id: "123",
-    date: "2025-01-10",
+    date: "3000-01-10",
     startTime: "10:00",
     endTime: "11:00",
     dentist: "Dr. Smith",
@@ -42,7 +42,7 @@ describe("AppointmentCard Component", () => {
     render(<AppointmentCard appointment={appointment} role="patient" />);
 
     expect(screen.getByText("Dr. Smith")).toBeInTheDocument();
-    expect(screen.getByText("2025-01-10")).toBeInTheDocument();
+    expect(screen.getByText("3000-01-10")).toBeInTheDocument();
     expect(screen.getByText("10:00")).toBeInTheDocument();
     expect(screen.getByText("11:00")).toBeInTheDocument();
     expect(screen.getByText("Routine Checkup")).toBeInTheDocument();
