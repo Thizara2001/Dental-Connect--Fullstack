@@ -122,25 +122,24 @@ project-root/
 ## 🏭 Building and Running the App in Production Mode
 
 1. **Build the docker image**:
+   Replace every `<value>` with the corresponding value.
 
    ```bash
-   docker build -t dental-connect .
+   docker build \
+            --build-arg JWT_SECRET=<jwt-secret> \
+            --build-arg MONGO_URI=<mongo-uri> \
+            --build-arg MONGO_DB=<mongo-db> \
+            --build-arg MEET_SECRET=<meet-secret> \
+            -t dental-connect \
+            .
    ```
 
 2. **Run the docker container**:
+   Replace `<port>` with the desired port number.
 
    ```bash
-    docker run -p 3000:3000 dental-connect
+    docker run -p <port>:3000 dental-connect
    ```
-
-   > **Note**: Make sure to define the required environment variables or pass them as arguments.
-   > Refer to the `config.ts` file for the list of environment variables.
-   >
-   > **Example**:
-   >
-   > ```bash
-   > docker run -p 3000:3000 -e MONGO_URI=<mongo-uri> -e JWT_SECRET=<jwt-secret> dental-connect
-   > ```
 
 ---
 
