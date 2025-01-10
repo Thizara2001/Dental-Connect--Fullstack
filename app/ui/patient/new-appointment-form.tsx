@@ -51,6 +51,7 @@ export default function NewAppointmentForm() {
   async function onSubmit(formData: NewAppointment) {
     const result = await newAppointment(formData);
     setMessage(result.message);
+    window.location.replace("/patient/appointments");
   }
 
   return (

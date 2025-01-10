@@ -17,6 +17,7 @@ export default function ReviewForm({
 }: ReviewAppointment & { disabled: boolean }) {
   const [isEditable, setIsEditable] = useState<boolean>(!disabled);
   const [message, setMessage] = useState<string>();
+  const messageRef = React.useRef<HTMLDivElement>(null);
 
   const {
     register,
@@ -45,6 +46,8 @@ export default function ReviewForm({
     const result = await reviewAppointment(formData);
     setMessage(result.message);
     setIsEditable(false);
+    reset(formData);
+    messageRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
   }
 
   function onReset() {
@@ -53,11 +56,9 @@ export default function ReviewForm({
 
   return (
     <form className={"flex flex-col gap-4"} onSubmit={handleSubmit(onSubmit)}>
-      {message && (
-        <div className={"w-full"}>
-          <FormText status={"success"}>{message}</FormText>
-        </div>
-      )}
+      <div className={"w-full"} ref={messageRef}>
+        {message && <FormText status={"success"}>{message}</FormText>}
+      </div>
       <div>
         <FormRating
           id={"rating"}

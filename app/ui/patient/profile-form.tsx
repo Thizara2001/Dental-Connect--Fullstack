@@ -18,6 +18,7 @@ import { Button } from "@/app/components/Button";
 
 export default function ProfileForm({ patient }: { patient: PatientProfile }) {
   const [message, setMessage] = useState<string>();
+  const messageRef = React.useRef<HTMLDivElement>(null);
 
   const {
     register,
@@ -55,6 +56,8 @@ export default function ProfileForm({ patient }: { patient: PatientProfile }) {
   async function onSubmit(formData: PatientProfile) {
     const result = await updatePatientProfile(formData);
     setMessage(result.message);
+    reset(formData);
+    messageRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
   }
 
   function onReset() {
@@ -66,11 +69,9 @@ export default function ProfileForm({ patient }: { patient: PatientProfile }) {
       onSubmit={handleSubmit(onSubmit)}
       className={"flex flex-row flex-wrap gap-4 p-4"}
     >
-      {message && (
-        <div className={"w-full"}>
-          <FormText status={"success"}>{message}</FormText>
-        </div>
-      )}
+      <div className={"w-full"} ref={messageRef}>
+        {message && <FormText status={"success"}>{message}</FormText>}
+      </div>
 
       <FormFieldArray legend={"Personal"}>
         <div className={"flex-1 min-w-full md:min-w-[30rem]"}>
