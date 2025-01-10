@@ -42,6 +42,7 @@ describe("Header Component", () => {
     await waitFor(() => {
       expect(screen.getByText("Login")).toBeInTheDocument();
       expect(screen.getByText("Signup")).toBeInTheDocument();
+      expect(screen.queryByText("Dashboard")).toBeNull();
       expect(screen.queryByText("Logout")).toBeNull();
     });
   });
@@ -52,6 +53,7 @@ describe("Header Component", () => {
     render(await Header());
 
     await waitFor(() => {
+      expect(screen.getByText("Dashboard")).toBeInTheDocument();
       expect(screen.getByText("Logout")).toBeInTheDocument();
       expect(screen.queryByText("Login")).toBeNull();
       expect(screen.queryByText("Signup")).toBeNull();
