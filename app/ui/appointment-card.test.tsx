@@ -9,6 +9,7 @@ import AppointmentCard from "@/app/ui/appointment-card";
 import { gotoMeet } from "@/app/actions/meet";
 import { cancelAppointment } from "@/app/actions/appointment";
 import { vi, describe, it, expect, Mock, beforeEach, afterEach } from "vitest";
+import { toLocalISOString } from "@/app/lib/utils";
 
 vi.mock("@/app/actions/meet", () => ({
   gotoMeet: vi.fn(),
@@ -52,10 +53,19 @@ describe("AppointmentCard Component", () => {
   it("renders correctly for a dentist with current appointment", () => {
     const currentAppointment = {
       ...appointment,
-      date: new Date().toISOString().split("T")[0],
+      date: toLocalISOString(
+        new Date(
+          new Date().toLocaleString("en-US", { timeZone: "Asia/Colombo" }),
+        ),
+      ).split("T")[0],
       startTime: new Date().toISOString().split("T")[1].slice(0, 5),
-      endTime: new Date(new Date().getTime() + 3600000)
-        .toISOString()
+      endTime: toLocalISOString(
+        new Date(
+          new Date(
+            new Date().toLocaleString("en-US", { timeZone: "Asia/Colombo" }),
+          ).getTime() + 3600000,
+        ),
+      )
         .split("T")[1]
         .slice(0, 5),
     };
@@ -69,10 +79,19 @@ describe("AppointmentCard Component", () => {
   it("calls gotoMeet when 'Goto Meet' button is clicked", async () => {
     const currentAppointment = {
       ...appointment,
-      date: new Date().toISOString().split("T")[0],
+      date: toLocalISOString(
+        new Date(
+          new Date().toLocaleString("en-US", { timeZone: "Asia/Colombo" }),
+        ),
+      ).split("T")[0],
       startTime: new Date().toISOString().split("T")[1].slice(0, 5),
-      endTime: new Date(new Date().getTime() + 3600000)
-        .toISOString()
+      endTime: toLocalISOString(
+        new Date(
+          new Date(
+            new Date().toLocaleString("en-US", { timeZone: "Asia/Colombo" }),
+          ).getTime() + 3600000,
+        ),
+      )
         .split("T")[1]
         .slice(0, 5),
     };
@@ -123,27 +142,17 @@ describe("AppointmentCard Component", () => {
   });
 
   it("displays error message when an action fails", async () => {
-    (gotoMeet as Mock).mockRejectedValue(
-      new Error("Failed to join the meeting"),
+    (cancelAppointment as Mock).mockRejectedValue(
+      new Error("Failed to cancel appointment"),
     );
 
-    const currentAppointment = {
-      ...appointment,
-      date: new Date().toISOString().split("T")[0],
-      startTime: new Date().toISOString().split("T")[1].slice(0, 5),
-      endTime: new Date(new Date().getTime() + 3600000)
-        .toISOString()
-        .split("T")[1]
-        .slice(0, 5),
-    };
+    render(<AppointmentCard appointment={appointment} role="patient" />);
 
-    render(<AppointmentCard appointment={currentAppointment} role="dentist" />);
-
-    fireEvent.click(screen.getByText("Goto Meet"));
+    fireEvent.click(screen.getByText("Cancel"));
 
     await waitFor(() => {
       expect(
-        screen.getByText("Failed to join the meeting"),
+        screen.getByText("Failed to cancel appointment"),
       ).toBeInTheDocument();
     });
   });
