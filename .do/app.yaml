@@ -6,3 +6,5 @@ services:
       registry: ghcr.io
       repository: ${REPOSITORY}
       digest: ${DIGEST}
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
