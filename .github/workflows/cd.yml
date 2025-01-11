@@ -53,5 +53,9 @@ jobs:
           REPOSITORY: "wasalaperera/coursework-group_48"
           CREDENTIALS: "${{github.actor}}:${{ secrets.GITHUB_TOKEN }}"
           DIGEST: ${{ needs.publish.outputs['push.digest'] }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          MEET_SECRET: ${{ secrets.MEET_SECRET }}
+          MONGO_URI: ${{ secrets.MONGO_URI }}
+          MONGO_DB: ${{ secrets.MONGO_DB }}
         with:
           token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}

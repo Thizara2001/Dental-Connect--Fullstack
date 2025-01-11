@@ -9,3 +9,16 @@ services:
       digest: ${DIGEST}
     instance_count: 1
     instance_size_slug: apps-s-1vcpu-0.5gb
+    envs:
+      - key: JWT_SECRET
+        scope: RUN_AND_BUILD_TIME
+        value: ${JWT_SECRET}
+      - key: MEET_SECRET
+        scope: RUN_AND_BUILD_TIME
+        value: ${MEET_SECRET}
+      - key: MONGO_URI
+        scope: RUN_AND_BUILD_TIME
+        value: ${MONGO_URI}
+      - key: MONGO_DB
+        scope: RUN_AND_BUILD_TIME
+        value: ${MONGO_DB}
