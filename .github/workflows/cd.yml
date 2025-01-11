@@ -47,6 +47,7 @@ jobs:
       - name: Deploy the app
         uses: digitalocean/app_action/deploy@v2
         env:
-          SAMPLE_DIGEST: ${{ needs.publish.outputs['push.digest'] }}
+          REPOSITORY: ${{ github.repository }}
+          DIGEST: ${{ needs.publish.outputs['push.digest'] }}
         with:
           token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
