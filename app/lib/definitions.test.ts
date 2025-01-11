@@ -2,6 +2,7 @@ import {
   AppointmentSchema,
   LoginSchema,
   MeetSchema,
+  NewAppointmentSchema,
   PatientSchema,
   SignupSchema,
 } from "./definitions";
@@ -146,16 +147,6 @@ describe("AppointmentSchema", () => {
     expect(result.success).toBe(true);
   });
 
-  it("should fail for past dates", () => {
-    const invalidAppointment = {
-      ...validAppointment,
-      date: "2000-01-01",
-    };
-    const result = AppointmentSchema.safeParse(invalidAppointment);
-    expect(result.success).toBe(false);
-    expect(result.error?.formErrors.fieldErrors.date);
-  });
-
   it("should fail if none of the payment methods are selected", () => {
     const invalidAppointment = {
       ...validAppointment,
@@ -164,6 +155,29 @@ describe("AppointmentSchema", () => {
     const result = AppointmentSchema.safeParse(invalidAppointment);
     expect(result.success).toBe(false);
     expect(result.error?.formErrors.fieldErrors.payment);
+  });
+});
+
+describe("NewAppointmentSchema", () => {
+  const validNewAppointment = {
+    _id: "a123",
+    userId: "u123",
+    dentistId: "d123",
+    clinicId: "c123",
+    date: "3000-01-01",
+    startTime: "14:30",
+    endTime: "15:30",
+    payment: { cash: true, card: false, insurance: false },
+  };
+
+  it("should fail for past dates", () => {
+    const invalidNewAppointment = {
+      ...validNewAppointment,
+      date: "2000-01-01",
+    };
+    const result = NewAppointmentSchema.safeParse(invalidNewAppointment);
+    expect(result.success).toBe(false);
+    expect(result.error?.formErrors.fieldErrors.date);
   });
 });
 
