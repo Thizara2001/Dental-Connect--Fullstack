@@ -6,20 +6,7 @@ import { gotoMeet } from "@/app/actions/meet";
 import { useState } from "react";
 import { cancelAppointment } from "@/app/actions/appointment";
 import Icon from "@/app/components/Icon";
-
-function toLocalISOString(date: Date) {
-  const pad = (n: number) => n.toString().padStart(2, "0");
-
-  const year = date.getFullYear();
-  const month = pad(date.getMonth() + 1);
-  const day = pad(date.getDate());
-  const hours = pad(date.getHours());
-  const minutes = pad(date.getMinutes());
-  const seconds = pad(date.getSeconds());
-  const milliseconds = date.getMilliseconds().toString().padStart(3, "0");
-
-  return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}.${milliseconds}`;
-}
+import { toLocalISOString } from "@/app/lib/utils";
 
 export default function AppointmentCard({
   appointment,
