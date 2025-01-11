@@ -4,6 +4,7 @@ services:
     image:
       registry_type: GHCR
       registry: ghcr.io
+      registry_credentials: ${CREDENTIALS}
       repository: ${REPOSITORY}
       digest: ${DIGEST}
     instance_count: 1

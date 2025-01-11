@@ -33,7 +33,7 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/wasalaperera/coursework-group_48:latest
+          tags: ghcr.io/${{ github.repository }}:latest
           build-args: |
             JWT_SECRET=${{ secrets.JWT_SECRET }}
             MEET_SECRET=${{ secrets.MEET_SECRET }}
@@ -44,10 +44,14 @@ jobs:
     needs: publish
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Deploy the app
         uses: digitalocean/app_action/deploy@v2
         env:
-          REPOSITORY: wasalaperera/coursework-group_48
+          REPOSITORY: ${{ github.repository }}
+          CREDENTIALS: "${{github.actor}}:${{ secrets.GITHUB_TOKEN }}"
           DIGEST: ${{ needs.publish.outputs['push.digest'] }}
         with:
           token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
